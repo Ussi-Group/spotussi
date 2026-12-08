@@ -1,6 +1,6 @@
 # App Store submission
 
-**Submitted 2026-11-26:** version 0.1.0, build 4, waiting for review.
+**Live since 2026-11-29:** version 0.1.0, build 4, submitted 2026-11-26, approved and released automatically. Listing: https://apps.apple.com/us/app/spotussi/id6836041282
 
 Readiness review of the iPhone app (D41) against Apple's App Review Guidelines (as updated October 16, 2026) and Spotify's Developer Policy, done 2026-11-23. The TestFlight steps are in [ios/README.md](../../ios/README.md#shipping-to-testflight); this file is what the App Store submission needs on top.
 
