@@ -9,18 +9,18 @@
   },
   "private": true,
   "dependencies": {
-    "@remotion/cli": "4.0.549",
-    "@remotion/fonts": "4.0.549",
+    "@remotion/cli": "4.0.550",
+    "@remotion/fonts": "4.0.550",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "remotion": "4.0.549"
+    "remotion": "4.0.550"
   },
   "devDependencies": {
-    "@remotion/eslint-config-flat": "4.0.549",
-    "@types/react": "19.3.3",
+    "@remotion/eslint-config-flat": "4.0.550",
+    "@types/react": "19.3.4",
     "@types/web": "0.0.369",
-    "eslint": "10.16.0",
-    "prettier": "3.10.2",
+    "eslint": "10.17.0",
+    "prettier": "3.10.3",
     "typescript": "6.0.3"
   },
   "scripts": {
