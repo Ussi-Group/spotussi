@@ -158,9 +158,7 @@
 		aria-valuemax={total}
 		aria-valuenow={done}
 	>
-		<div
-			class="h-full bg-signal transition-[width] duration-500"
-			style="width: {pct(done, total)}%"
+		<div class="h-full bg-signal transition-[width] duration-500" style="width: {pct(done, total)}%"
 		></div>
 		{#if extra > 0}
 			<div
