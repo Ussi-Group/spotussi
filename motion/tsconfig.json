@@ -7,7 +7,7 @@
     "strict": true,
     "resolveJsonModule": true,
     "noEmit": true,
-    "lib": ["es2015"],
+    "lib": ["es2019"],
     "esModuleInterop": true,
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
