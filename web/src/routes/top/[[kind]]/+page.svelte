@@ -112,8 +112,14 @@
 		return e?.artist?.name ?? e?.album?.name ?? e?.genre?.name ?? null;
 	});
 
+	// Range, metric and page switches keep the old rows on screen, but rows of
+	// another kind have a different shape: never hand them to this kind's mapper.
+	const ofKind = (r: Resource<List>) =>
+		r.currentKey?.split('?')[0] === `/top/${kind}` ? r.current : undefined;
+	const l = $derived(ofKind(list));
+
 	const items = $derived.by<TopItem[]>(() => {
-		const raw = (list.current?.items ?? []) as never[];
+		const raw = (l?.items ?? []) as never[];
 		switch (kind) {
 			case 'artists':
 				return raw.map(artistItem);
@@ -126,13 +132,12 @@
 		}
 	});
 	const leaderValue = $derived.by(() => {
-		const first = (pageNo > 1 ? leader.current?.items[0] : list.current?.items[0]) as
+		const first = (pageNo > 1 ? ofKind(leader)?.items[0] : l?.items[0]) as
 			{ plays: number; ms_played: number } | undefined;
 		if (!first) return items[0] ? (view.metric === 'plays' ? items[0].plays : items[0].ms) : 1;
 		return view.metric === 'plays' ? first.plays : first.ms_played;
 	});
 
-	const l = $derived(list.current);
 	$effect(() => {
 		if (!l) return;
 		resolvedRange.from = l.range.from;
