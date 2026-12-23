@@ -54,7 +54,7 @@
 				It may have been deleted or unfollowed since the last sync.
 			</p>
 		</section>
-	{:else if detail.error && !d}
+	{:else if detail.error && (!d || detail.stale)}
 		<SectionError class="mt-6" what="this playlist" error={detail.error} retry={detail.retry} />
 	{:else if d && p}
 		<header class="mt-4 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-5 sm:gap-6">

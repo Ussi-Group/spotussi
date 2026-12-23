@@ -23,6 +23,7 @@
 	// ---------- server unreachable ----------
 	let probing = $state(false);
 	let attempt = 0;
+	let recoveredAt = 0;
 	let timer: ReturnType<typeof setTimeout> | undefined;
 
 	async function probe() {
@@ -32,7 +33,7 @@
 			const r = await api.GET('/health');
 			if (serverAnswered(r.response.status, r.error)) {
 				link.down = false;
-				attempt = 0;
+				recoveredAt = Date.now();
 				refreshAll();
 				return;
 			}
@@ -50,6 +51,12 @@
 		timer = setTimeout(probe, Math.min(30_000, 2000 * 2 ** attempt++));
 	}
 	$effect(() => {
+		// A new outage, or something getting through, starts again from the
+		// shortest wait. Not right after a recovery: when the server is up but
+		// one route keeps failing at the gateway, each recovery refetches the
+		// page and fails again, so those have to back off.
+		void link.answered;
+		if (Date.now() - recoveredAt > 60_000) attempt = 0;
 		if (link.down) schedule();
 		else clearTimeout(timer);
 	});

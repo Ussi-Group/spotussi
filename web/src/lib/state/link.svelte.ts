@@ -4,7 +4,12 @@
 // failing on its own, probes /health and refetches everything once it's back.
 import { ApiError } from '#lib/data/cache.js';
 
-export const link = $state({ down: false, since: 0 });
+export const link = $state({
+	down: false,
+	since: 0,
+	/** A request got through while `down`: the server is probably back. */
+	answered: false
+});
 
 /** Gateway answers that mean the server itself isn't there. */
 const GATEWAY = new Set([502, 503, 504]);
@@ -29,9 +34,15 @@ export function serverAnswered(status: number, error: unknown): boolean {
 export function noteFailure(e: unknown) {
 	if (!unreachable(e) || link.down) return;
 	link.down = true;
+	link.answered = false;
 	link.since = Date.now();
 }
 
+/**
+ * One request getting through doesn't end the outage: sections that failed
+ * meanwhile still show older data. Only the shell's probe clears `down`,
+ * because it also refetches everything; this asks it to look again soon.
+ */
 export function noteSuccess() {
-	if (link.down) link.down = false;
+	if (link.down) link.answered = true;
 }

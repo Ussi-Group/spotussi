@@ -205,7 +205,11 @@
 						: null
 	);
 	const excluded = $derived(d && 'excluded' in d ? d.excluded : false);
-	const listened = $derived(d ? d.in_range.plays > 0 || d.in_range.ms_played > 0 : true);
+	// The figures for the selected range. The page keeps its identity (name,
+	// artwork, all-time totals) when a range fails to load, but never shows
+	// another range's figures under this one's label.
+	const inRange = $derived(detail.error && detail.stale ? undefined : d?.in_range);
+	const listened = $derived(inRange ? inRange.plays > 0 || inRange.ms_played > 0 : true);
 
 	// ---------- exclusion ----------
 	let excluding = $state(false);
@@ -459,7 +463,7 @@
 			</p>
 		{/if}
 
-		{#if detail.error && !d}
+		{#if detail.error && (!d || detail.stale)}
 			<SectionError class="mt-6" what="this {kind}" error={detail.error} retry={detail.retry} />
 		{/if}
 
@@ -474,13 +478,13 @@
 				<div class="flex min-w-0 flex-col gap-2 px-5 py-5 sm:px-6">
 					<dt class="text-sm text-muted-foreground">Rank, {rangeName.toLowerCase()}</dt>
 					<dd class="contents">
-						{#if d}
-							{#if d.in_range.rank}
+						{#if inRange}
+							{#if inRange.rank}
 								<p class="figure text-2xl leading-none sm:text-3xl">
-									<span class="text-[0.6em] text-muted-foreground">#</span>{int(d.in_range.rank)}
+									<span class="text-[0.6em] text-muted-foreground">#</span>{int(inRange.rank)}
 								</p>
 								<p class="tnum text-xs text-muted-foreground">
-									of {int(d.in_range.ranked_total)}
+									of {int(inRange.ranked_total)}
 									{head?.noun} by {metric === 'plays' ? 'plays' : 'time'}
 								</p>
 							{:else}
@@ -495,9 +499,9 @@
 				<div class="flex min-w-0 flex-col gap-2 border-l px-5 py-5 sm:px-6">
 					<dt class="text-sm text-muted-foreground">In range</dt>
 					<dd class="contents">
-						{#if d}
+						{#if inRange}
 							<p class="figure text-2xl leading-none whitespace-nowrap sm:text-3xl">
-								{#each figure(d.in_range) as p, j (j)}<span class={j > 0 ? 'ml-[0.3em]' : ''}
+								{#each figure(inRange) as p, j (j)}<span class={j > 0 ? 'ml-[0.3em]' : ''}
 										>{p.value}</span
 									>{#if p.unit}<span
 											class="ml-[0.12em] text-[0.5em] font-medium tracking-normal text-muted-foreground"
@@ -505,10 +509,10 @@
 										>{/if}{/each}
 							</p>
 							<p class="tnum text-xs text-muted-foreground">
-								{other(d.in_range)}, {int(d.in_range.skips)} skipped
+								{other(inRange)}, {int(inRange.skips)} skipped
 							</p>
-							{#if metric === 'time' && d.in_range.ms_estimated > 0}
-								<EstimatedNote ms={d.in_range.ms_estimated} total={d.in_range.ms_played} />
+							{#if metric === 'time' && inRange.ms_estimated > 0}
+								<EstimatedNote ms={inRange.ms_estimated} total={inRange.ms_played} />
 							{/if}
 						{:else}
 							<Skeleton class="h-9 w-24 sm:h-[3.25rem]" /><Skeleton class="h-[1.125rem] w-32" />
@@ -737,7 +741,7 @@
 									></a
 								>
 							</header>
-							{#if plays.error && !plays.current}
+							{#if plays.error && (!plays.current || plays.stale)}
 								<SectionError what="plays" error={plays.error} retry={plays.retry} />
 							{:else if plays.current}
 								{#if plays.current.items.length}
