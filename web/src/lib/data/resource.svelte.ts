@@ -26,6 +26,8 @@ export function refreshAll() {
 export class Resource<T> {
 	/** Latest data we have (possibly for the previous query while loading). */
 	current = $state.raw<T | undefined>(undefined);
+	/** Key of the query `current` came from; lags the live query while `stale`. */
+	currentKey = $state.raw<string | undefined>(undefined);
 	error = $state.raw<Error | null>(null);
 	loading = $state(false);
 	/** True while `current` belongs to a previous query. */
@@ -53,6 +55,7 @@ export class Resource<T> {
 		const hit = first && peek<T>(first.key);
 		if (first && hit) {
 			this.current = hit.data;
+			this.currentKey = first.key;
 			if (hit.fresh) {
 				this.#key = first.key;
 				this.#query = first;
@@ -93,6 +96,7 @@ export class Resource<T> {
 		const hit = peek<T>(q.key);
 		if (hit) {
 			if (this.current !== hit.data) this.current = hit.data;
+			this.currentKey = q.key;
 			if (this.error) this.error = null;
 			this.stale = false;
 			if (hit.fresh && !force) return;
@@ -105,6 +109,7 @@ export class Resource<T> {
 			(data) => {
 				if (this.#key !== q.key || this.#disposed) return;
 				this.current = data;
+				this.currentKey = q.key;
 				this.error = null;
 				this.stale = false;
 				this.#setLoading(false);
