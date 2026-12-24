@@ -9,13 +9,13 @@
 	Banners are not dismissible: each one describes something still true.
 -->
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import Unplug from '@lucide/svelte/icons/unplug';
 	import { api, type Schemas } from '#lib/api/client.js';
 	import { refreshAll } from '#lib/data/resource.svelte.js';
-	import { link, serverAnswered } from '#lib/state/link.svelte.js';
+	import { link, serverAnswered, serverDegraded } from '#lib/state/link.svelte.js';
 	import { ago } from '#lib/format.js';
 
 	let { status }: { status: Schemas['SystemStatus'] | undefined } = $props();
@@ -25,13 +25,23 @@
 	let attempt = 0;
 	let recoveredAt = 0;
 	let timer: ReturnType<typeof setTimeout> | undefined;
+	let due = Infinity; // when the pending probe runs
 
-	async function probe() {
+	function cancel() {
 		clearTimeout(timer);
+		due = Infinity;
+	}
+	async function probe() {
+		cancel();
 		probing = true;
 		try {
 			const r = await api.GET('/health');
-			if (serverAnswered(r.response.status, r.error)) {
+			// A degraded server still counts once other requests get through:
+			// they work, so the rest of the page can recover too.
+			if (
+				serverAnswered(r.response.status, r.error) ||
+				(link.answered && serverDegraded(r.response.status, r.error))
+			) {
 				link.down = false;
 				recoveredAt = Date.now();
 				refreshAll();
@@ -45,10 +55,14 @@
 		schedule();
 	}
 	function schedule() {
-		clearTimeout(timer);
-		if (!link.down) return;
-		// 2 s, 4 s, 8 s … capped at 30 s.
-		timer = setTimeout(probe, Math.min(30_000, 2000 * 2 ** attempt++));
+		if (!link.down || probing) return; // a running probe schedules the next one
+		// 2 s, 4 s, 8 s … capped at 30 s. A probe due sooner stays.
+		const wait = Math.min(30_000, 2000 * 2 ** attempt);
+		if (due <= Date.now() + wait) return;
+		cancel();
+		attempt++;
+		due = Date.now() + wait;
+		timer = setTimeout(probe, wait);
 	}
 	$effect(() => {
 		// A new outage, or something getting through, starts again from the
@@ -57,15 +71,15 @@
 		// page and fails again, so those have to back off.
 		void link.answered;
 		if (Date.now() - recoveredAt > 60_000) attempt = 0;
-		if (link.down) schedule();
-		else clearTimeout(timer);
+		if (link.down) untrack(schedule);
+		else cancel();
 	});
 	onMount(() => {
 		const online = () => link.down && probe();
 		window.addEventListener('online', online);
 		return () => {
 			window.removeEventListener('online', online);
-			clearTimeout(timer);
+			cancel();
 		};
 	});
 

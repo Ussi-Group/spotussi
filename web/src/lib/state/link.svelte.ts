@@ -31,6 +31,11 @@ export function serverAnswered(status: number, error: unknown): boolean {
 	return status < 500 && typeof code === 'string';
 }
 
+/** True when /health itself says the server is up but its database isn't answering. */
+export function serverDegraded(status: number, body: unknown): boolean {
+	return status === 503 && (body as { status?: unknown } | undefined)?.status === 'degraded';
+}
+
 export function noteFailure(e: unknown) {
 	if (!unreachable(e) || link.down) return;
 	link.down = true;
