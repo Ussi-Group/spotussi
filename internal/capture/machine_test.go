@@ -255,6 +255,49 @@ func TestMachine(t *testing.T) {
 			want: []want{{track: "A", msPlayed: 25 + 12 + 3, reason: EndStopped, started: f(15)}},
 		},
 		{
+			name: "stopped during a pause, then resumed: nothing is credited twice",
+			snaps: seq(on(0, "A", 240, 108), on(12, "A", 240, 120), paused(24, "A", 240, 120),
+				nothing(114), nothing(204),
+				on(294, "A", 240, 150), // resumed at 264
+				on(306, "A", 240, 162), nothing(384)),
+			want: []want{
+				{track: "A", msPlayed: 120, reason: EndStopped, started: f(-108)},
+				{track: "A", msPlayed: 30 + 12 + 78, reason: EndStopped, started: f(264), ended: f(384)},
+			},
+		},
+		{
+			name: "stopped while playing, then resumed: time credited past the stop is not credited again",
+			snaps: seq(on(0, "A", 240, 100), nothing(12), // credited to 112, really stopped at 103
+				on(40, "A", 240, 108), on(52, "A", 240, 120), nothing(60)),
+			want: []want{
+				{track: "A", msPlayed: 112, reason: EndStopped},
+				{track: "A", msPlayed: 12 + 8, reason: EndStopped, started: f(40)},
+			},
+		},
+		{
+			name: "stopped twice in one pause, then resumed",
+			snaps: seq(on(0, "A", 240, 100), paused(12, "A", 240, 105), nothing(102),
+				paused(192, "A", 240, 105), nothing(282), on(372, "A", 240, 125), nothing(380)),
+			want: []want{
+				{track: "A", msPlayed: 105, reason: EndStopped},
+				{track: "A", msPlayed: 20 + 8, reason: EndStopped, started: f(352)},
+			},
+		},
+		{
+			name: "stopped, then the same track started over: credited from its start",
+			snaps: seq(on(0, "A", 240, 120), nothing(12), nothing(102),
+				on(192, "A", 240, 60), nothing(204)),
+			want: []want{
+				{track: "A", msPlayed: 132, reason: EndStopped},
+				{track: "A", msPlayed: 72, reason: EndStopped, started: f(132)},
+			},
+		},
+		{
+			name:  "first seen mid-track after an idle poll: credited at most the time since",
+			snaps: seq(nothing(0), on(90, "A", 240, 150), nothing(100)),
+			want:  []want{{track: "A", msPlayed: 90 + 10, reason: EndStopped}},
+		},
+		{
 			name: "shuffle, repeat, context, private session recorded",
 			snaps: seq(on(0, "A", 200, 3).shuffle().repeat("context").ctx("spotify:playlist:p1").private(),
 				on(12, "A", 200, 15), nothing(20)),
@@ -307,7 +350,8 @@ func TestMachine(t *testing.T) {
 func TestMachineStateRoundTrip(t *testing.T) {
 	snaps, _ := steady(0, "A", 200, 3)
 	snaps = append(snaps, seq(on(198.5, "B", 180, 1.5), paused(204, "B", 180, 5), on(300, "B", 180, 9),
-		on(312, "B", 180, 21).dev("Phone", "Smartphone"), on(320, "C", 100, 2))...)
+		on(312, "B", 180, 21).dev("Phone", "Smartphone"), on(320, "C", 100, 2),
+		paused(332, "C", 100, 10), nothing(422), on(512, "C", 100, 30), nothing(520))...)
 	want, _ := run(snaps)
 	for cut := 1; cut < len(snaps); cut++ {
 		m := NewMachine(Config{}, MachineState{})
