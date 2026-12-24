@@ -41,6 +41,11 @@ export function queryKey(path: string, query: Record<string, unknown> = {}) {
 	return qs ? `${path}?${qs}` : path;
 }
 
+/** Whether two query keys address the same resource, whatever their parameters. */
+export function samePath(a: string | undefined, b: string | undefined) {
+	return a !== undefined && b !== undefined && a.split('?')[0] === b.split('?')[0];
+}
+
 export function peek<T>(key: string): { data: T; fresh: boolean } | undefined {
 	const e = store.get(key);
 	if (!e) return undefined;

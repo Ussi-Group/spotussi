@@ -378,7 +378,7 @@
 					/>
 				</div>
 				{@const l = tracks.current}
-				{#if tracks.error && !l}
+				{#if tracks.error && (!l || tracks.stale)}
 					<SectionError class="mt-4" what="saved songs" error={tracks.error} retry={tracks.retry} />
 				{:else if l}
 					<div class="mt-4 transition-opacity duration-200 {tracks.stale ? 'opacity-55' : ''}">
@@ -424,7 +424,7 @@
 				{/if}
 			{:else if tab === 'albums'}
 				{@const l = albums.current}
-				{#if albums.error && !l}
+				{#if albums.error && (!l || albums.stale)}
 					<SectionError
 						class="mt-4"
 						what="saved albums"
@@ -521,7 +521,7 @@
 					/>
 				</div>
 				{@const l = playlists.current}
-				{#if playlists.error && !l}
+				{#if playlists.error && (!l || playlists.stale)}
 					<SectionError
 						class="mt-4"
 						what="playlists"

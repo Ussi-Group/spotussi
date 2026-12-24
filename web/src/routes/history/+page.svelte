@@ -15,7 +15,7 @@
 	import PlayRow, { SOURCES } from '#lib/components/history/play-row.svelte';
 	import { sources as dataSources } from '#lib/state/sources.svelte.js';
 	import { Resource } from '#lib/data/resource.svelte.js';
-	import { fetchQuery, type Query } from '#lib/data/cache.js';
+	import { fetchQuery, samePath, type Query } from '#lib/data/cache.js';
 	import {
 		albumQuery,
 		artistQuery,
@@ -76,7 +76,7 @@
 		track?: { name: string };
 		genre?: { name: string };
 	};
-	const scopeEntity = new Resource<Named>(() => {
+	const scopeQuery = $derived.by(() => {
 		if (!scope) return null;
 		const q =
 			scope.key === 'artist_id'
@@ -88,8 +88,10 @@
 						: genreQuery(scope.id, view.range, 'plays');
 		return q as Query<Named>;
 	});
+	const scopeEntity = new Resource<Named>(() => scopeQuery);
 	const scopeName = $derived.by(() => {
-		const e = scopeEntity.current;
+		// The last entity stays in the resource after its filter is cleared.
+		const e = samePath(scopeEntity.currentKey, scopeQuery?.key) ? scopeEntity.current : undefined;
 		return e?.artist?.name ?? e?.album?.name ?? e?.track?.name ?? e?.genre?.name ?? '…';
 	});
 

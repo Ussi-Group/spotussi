@@ -64,7 +64,7 @@
 				Sessions are recalculated when the gap or your history changes. Find it in the list.
 			</p>
 		</section>
-	{:else if res.error && !d}
+	{:else if res.error && (!d || res.stale)}
 		<SectionError class="mt-6" what="this session" error={res.error} retry={res.retry} />
 	{:else}
 		<header class="mt-4">

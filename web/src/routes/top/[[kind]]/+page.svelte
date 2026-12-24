@@ -18,7 +18,7 @@
 	import Pager from '#lib/components/common/pager.svelte';
 	import RankedTable from '#lib/components/top/ranked-table.svelte';
 	import { Resource } from '#lib/data/resource.svelte.js';
-	import { prefetch, type Query } from '#lib/data/cache.js';
+	import { prefetch, samePath, type Query } from '#lib/data/cache.js';
 	import { registerPrefetcher } from '#lib/data/prefetch.js';
 	import {
 		albumQuery,
@@ -97,7 +97,7 @@
 
 	// Name of the scoping entity, for the "Tracks by …" chip.
 	type Named = { artist?: { name: string }; album?: { name: string }; genre?: { name: string } };
-	const scopeEntity = new Resource<Named>(() => {
+	const scopeQuery = $derived.by(() => {
 		if (!scope) return null;
 		const q =
 			scope.key === 'artist_id'
@@ -107,15 +107,17 @@
 					: genreQuery(scope.id, view.range, view.metric);
 		return q as Query<Named>;
 	});
+	const scopeEntity = new Resource<Named>(() => scopeQuery);
 	const scopeName = $derived.by(() => {
-		const e = scopeEntity.current;
+		// The last entity stays in the resource after its scope is cleared.
+		const e = samePath(scopeEntity.currentKey, scopeQuery?.key) ? scopeEntity.current : undefined;
 		return e?.artist?.name ?? e?.album?.name ?? e?.genre?.name ?? null;
 	});
 
 	// Range, metric and page switches keep the old rows on screen, but rows of
 	// another kind have a different shape: never hand them to this kind's mapper.
 	const ofKind = (r: Resource<List>) =>
-		r.currentKey?.split('?')[0] === `/top/${kind}` ? r.current : undefined;
+		samePath(r.currentKey, `/top/${kind}`) ? r.current : undefined;
 	const l = $derived(ofKind(list));
 
 	const items = $derived.by<TopItem[]>(() => {
