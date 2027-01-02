@@ -2,7 +2,14 @@
 // web/messages/<locale>.json and compile to typed functions (Paraglide);
 // a text missing from a translation falls back to English. Changing the
 // language reloads the page, so labels and formatters can be built once.
-import { getLocale, setLocale, type Locale } from '#lib/paraglide/runtime.js';
+import {
+	baseLocale,
+	isLocale,
+	localStorageKey,
+	overwriteGetLocale,
+	setLocale,
+	type Locale
+} from '#lib/paraglide/runtime.js';
 
 export type { Locale };
 
@@ -12,7 +19,23 @@ export const LANGUAGES: Record<Locale, { name: string; beta?: boolean }> = {
 	fr: { name: 'Français', beta: true }
 };
 
-export const locale = getLocale();
+function read(): Locale {
+	try {
+		const l = localStorage.getItem(localStorageKey);
+		return isLocale(l) ? l : baseLocale;
+	} catch {
+		return baseLocale;
+	}
+}
+
+/**
+ * The language this page loaded with. Pinned, because Paraglide's own
+ * getLocale reads storage on every text, so a change in another tab would mix
+ * languages here; it also stores the default on first use, as if it had been
+ * chosen. hooks.client.ts imports this file before any text is built.
+ */
+export const locale = read();
+overwriteGetLocale(() => locale);
 
 export function setLanguage(l: Locale) {
 	setLocale(l);
