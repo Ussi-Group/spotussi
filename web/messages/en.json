@@ -1,0 +1,201 @@
+{
+	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"language_label": "Language",
+	"language_this_browser": "(this browser)",
+	"language_beta": "beta",
+	"language_beta_note": "The French translation is in progress, so some pages are still in English.",
+	"nav_main": "Main",
+	"nav_skip": "Skip to content",
+	"nav_home": "spotussi, overview",
+	"nav_overview": "Overview",
+	"nav_top": "Top",
+	"nav_stats": "Stats",
+	"nav_history": "History",
+	"nav_sessions": "Sessions",
+	"nav_library": "Library",
+	"nav_library_short": "Library",
+	"nav_settings": "Settings",
+	"nav_view_controls": "View controls",
+	"access_label": "Access warning",
+	"access_title": "No sign-in required.",
+	"access_body": "Anyone who can reach this address can read and change everything. Set {#code}AUTH_MODE=password{/code} unless it's on a private network.",
+	"theme_to_light": "Switch to light theme",
+	"theme_to_dark": "Switch to dark theme",
+	"metric_label": "Measure",
+	"metric_plays": "Plays",
+	"metric_plays_hint": "Rank and chart by counted plays",
+	"metric_time": "Time",
+	"metric_time_hint": "Rank and chart by time listened",
+	"range_label": "Time range",
+	"range_choose": "Choose time range, current: {current}",
+	"range_more": "More",
+	"range_custom": "Custom range",
+	"range_from": "From",
+	"range_to": "To",
+	"range_show": "Show range",
+	"range_today": "Today",
+	"range_this_week": "This week",
+	"range_this_month": "This month",
+	"range_this_year": "This year",
+	"range_last_7d": "Last 7 days",
+	"range_last_4w": "Last 4 weeks",
+	"range_last_6m": "Last 6 months",
+	"range_last_12m": "Last 12 months",
+	"range_prev_day": "Yesterday",
+	"range_prev_week": "Previous week",
+	"range_prev_month": "Previous month",
+	"range_prev_year": "Previous year",
+	"range_all": "All time",
+	"range_short_last_7d": "7 days",
+	"range_short_last_4w": "4 weeks",
+	"range_short_last_6m": "6 months",
+	"range_short_last_12m": "12 months",
+	"range_short_all": "All time",
+	"range_group_rolling": "Rolling",
+	"range_group_so_far": "So far",
+	"range_group_completed": "Completed",
+	"range_group_everything": "Everything",
+	"compare_today": "vs the same time yesterday",
+	"compare_this_week": "vs the same point last week",
+	"compare_this_month": "vs the same point last month",
+	"compare_this_year": "vs the same point last year",
+	"compare_last_7d": "vs the 7 days before",
+	"compare_last_4w": "vs the 4 weeks before",
+	"compare_last_6m": "vs the 6 months before",
+	"compare_last_12m": "vs the 12 months before",
+	"compare_prev_day": "vs the day before",
+	"compare_prev_week": "vs the week before",
+	"compare_prev_month": "vs the month before",
+	"compare_prev_year": "vs the year before",
+	"compare_days": [
+		{
+			"declarations": ["input count", "local form = count: plural"],
+			"selectors": ["form"],
+			"match": {
+				"form=one": "vs the day before",
+				"form=*": "vs the {count} days before"
+			}
+		}
+	],
+	"compare_period": "vs the period before",
+	"format_plays": [
+		{
+			"declarations": ["input count", "input formatted", "local form = count: plural"],
+			"selectors": ["form"],
+			"match": {
+				"form=one": "{formatted} play",
+				"form=*": "{formatted} plays"
+			}
+		}
+	],
+	"format_bytes": [
+		{
+			"declarations": ["input count", "input formatted", "local form = count: plural"],
+			"selectors": ["form"],
+			"match": {
+				"form=one": "{formatted} byte",
+				"form=*": "{formatted} bytes"
+			}
+		}
+	],
+	"format_kb": "{value} KB",
+	"format_mb": "{value} MB",
+	"format_gb": "{value} GB",
+	"format_tb": "{value} TB",
+	"format_new": "new",
+	"format_week_of": "Week of {date}",
+	"format_just_now": "just now",
+	"error_unreachable": "The server could not be reached.",
+	"banner_down_label": "Server unreachable",
+	"banner_down_title": "Can’t reach the server.",
+	"banner_down_checking": "Showing what was already loaded. Checking…",
+	"banner_down_retrying": "Showing what was already loaded. Retrying automatically.",
+	"banner_down_retry": "Try now",
+	"banner_spotify_label": "Spotify connection",
+	"banner_reconnect_title": "Spotify needs reconnecting.",
+	"banner_reconnect_body": "Live capture stopped. Your history is safe.",
+	"banner_reconnect_body_since": "Live capture stopped; last play caught {ago}. Your history is safe.",
+	"banner_reconnect_action": "Reconnect Spotify",
+	"banner_connect_title": "Spotify isn’t connected.",
+	"banner_connect_body": "New plays aren’t being captured.",
+	"banner_connect_action": "Connect Spotify",
+	"catalog_label": "Catalog details",
+	"catalog_counts": "{spotify} from Spotify, {provisional} provisional, of {total}",
+	"catalog_progress": "Track details {percent} looked up.",
+	"catalog_quota_resumes": "Spotify’s daily lookup limit is reached; lookups resume {when}.",
+	"catalog_quota": "Spotify’s daily lookup limit is reached.",
+	"catalog_retrying": "Lookups are retrying after errors.",
+	"catalog_waiting": "Lookups wait for the Spotify connection.",
+	"catalog_running_eta": "Artwork, lengths and genres fill in as it runs, done around {time}.",
+	"catalog_running": "Artwork, lengths and genres fill in as it runs.",
+	"catalog_provisional": [
+		{
+			"declarations": ["input count", "input formatted", "local form = count: plural"],
+			"selectors": ["form"],
+			"match": {
+				"form=one": "Provisional details cover {formatted} more.",
+				"form=*": "Provisional details cover {formatted} more."
+			}
+		}
+	],
+	"catalog_details": "Details",
+	"catalog_hide_label": "Hide catalog progress",
+	"catalog_hide": "Hide",
+	"login_page_title": "Sign in – spotussi",
+	"login_heading": "Sign in",
+	"login_ended": "Your session ended. Sign in to pick up where you were.",
+	"login_proxy": "Open this instance through its reverse proxy.",
+	"login_password": "Owner password",
+	"login_submit": "Sign in",
+	"login_busy": "Signing in…",
+	"login_forgot": "Forgot it? Run {#code}spotussi reset-password{/code} on the server.",
+	"login_error_empty": "Enter the owner password.",
+	"login_error_wait_seconds": [
+		{
+			"declarations": ["input count", "local form = count: plural"],
+			"selectors": ["form"],
+			"match": {
+				"form=one": "Too many attempts. Try again in {count} second.",
+				"form=*": "Too many attempts. Try again in {count} seconds."
+			}
+		}
+	],
+	"login_error_wait_minutes": [
+		{
+			"declarations": ["input count", "local form = count: plural"],
+			"selectors": ["form"],
+			"match": {
+				"form=one": "Too many attempts. Try again in {count} minute.",
+				"form=*": "Too many attempts. Try again in {count} minutes."
+			}
+		}
+	],
+	"login_error_wrong": "That password isn't right.",
+	"login_error_mode": "This instance doesn't use a password. Reload the page.",
+	"login_error_failed": "Sign-in failed ({status}).",
+	"steps_label": "Setup steps",
+	"steps_connected": "connected",
+	"steps_not_connected": "not connected",
+	"steps_done": "(done)",
+	"steps_owner": "Password",
+	"steps_app": "Spotify app",
+	"steps_client": "Client ID",
+	"steps_connect": "Connect",
+	"steps_timezone": "Time zone",
+	"steps_history": "History",
+	"setup_page_title": "Set up – spotussi",
+	"setup_heading": "Claim this instance",
+	"setup_token": "Setup token",
+	"setup_token_help": "In the server log, for example {#code}docker logs spotussi{/code}",
+	"setup_password": "Owner password",
+	"setup_password_help": "8 characters or more",
+	"setup_password_again": "Password again",
+	"setup_submit": "Set password",
+	"setup_busy": "Saving…",
+	"setup_error_token_empty": "Paste the setup token from the server log.",
+	"setup_error_short": "Use at least 8 characters.",
+	"setup_error_mismatch": "The two passwords don't match.",
+	"setup_error_token": "That token doesn't match. Copy it from the latest server start.",
+	"setup_error_wait": "Too many attempts. Wait a minute and try again.",
+	"setup_error_failed": "Setup failed ({status})."
+}

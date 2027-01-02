@@ -1,5 +1,6 @@
 // Range presets from the API contract (RangePreset) with their labels, plus the
 // URL vocabulary every view shares: `range`, `from`, `to` (custom) and `metric`.
+import { m } from '#lib/paraglide/messages.js';
 import type { Schemas } from '#lib/api/client.js';
 
 export type Preset = Schemas['RangePreset'];
@@ -9,53 +10,56 @@ export type Metric = Schemas['Metric'];
 export const DEFAULT_PRESET: Preset = 'last_4w';
 
 export const PRESET_LABEL: Record<Preset, string> = {
-	today: 'Today',
-	this_week: 'This week',
-	this_month: 'This month',
-	this_year: 'This year',
-	last_7d: 'Last 7 days',
-	last_4w: 'Last 4 weeks',
-	last_6m: 'Last 6 months',
-	last_12m: 'Last 12 months',
-	prev_day: 'Yesterday',
-	prev_week: 'Previous week',
-	prev_month: 'Previous month',
-	prev_year: 'Previous year',
-	all: 'All time',
-	custom: 'Custom range'
+	today: m.range_today(),
+	this_week: m.range_this_week(),
+	this_month: m.range_this_month(),
+	this_year: m.range_this_year(),
+	last_7d: m.range_last_7d(),
+	last_4w: m.range_last_4w(),
+	last_6m: m.range_last_6m(),
+	last_12m: m.range_last_12m(),
+	prev_day: m.range_prev_day(),
+	prev_week: m.range_prev_week(),
+	prev_month: m.range_prev_month(),
+	prev_year: m.range_prev_year(),
+	all: m.range_all(),
+	custom: m.range_custom()
 };
 
 /** Short labels for the segmented quick picks. */
 export const QUICK_PRESETS: { preset: Preset; short: string }[] = [
-	{ preset: 'today', short: 'Today' },
-	{ preset: 'last_7d', short: '7 days' },
-	{ preset: 'last_4w', short: '4 weeks' },
-	{ preset: 'last_6m', short: '6 months' },
-	{ preset: 'last_12m', short: '12 months' },
-	{ preset: 'all', short: 'All time' }
+	{ preset: 'today', short: m.range_today() },
+	{ preset: 'last_7d', short: m.range_short_last_7d() },
+	{ preset: 'last_4w', short: m.range_short_last_4w() },
+	{ preset: 'last_6m', short: m.range_short_last_6m() },
+	{ preset: 'last_12m', short: m.range_short_last_12m() },
+	{ preset: 'all', short: m.range_short_all() }
 ];
 
 /** Every preset, grouped the way people think about them. */
 export const PRESET_GROUPS: { label: string; presets: Preset[] }[] = [
-	{ label: 'Rolling', presets: ['last_7d', 'last_4w', 'last_6m', 'last_12m'] },
-	{ label: 'So far', presets: ['today', 'this_week', 'this_month', 'this_year'] },
-	{ label: 'Completed', presets: ['prev_day', 'prev_week', 'prev_month', 'prev_year'] },
-	{ label: 'Everything', presets: ['all'] }
+	{ label: m.range_group_rolling(), presets: ['last_7d', 'last_4w', 'last_6m', 'last_12m'] },
+	{ label: m.range_group_so_far(), presets: ['today', 'this_week', 'this_month', 'this_year'] },
+	{
+		label: m.range_group_completed(),
+		presets: ['prev_day', 'prev_week', 'prev_month', 'prev_year']
+	},
+	{ label: m.range_group_everything(), presets: ['all'] }
 ];
 
 const COMPARE_LABEL: Partial<Record<Preset, string>> = {
-	today: 'vs the same time yesterday',
-	this_week: 'vs the same point last week',
-	this_month: 'vs the same point last month',
-	this_year: 'vs the same point last year',
-	last_7d: 'vs the 7 days before',
-	last_4w: 'vs the 4 weeks before',
-	last_6m: 'vs the 6 months before',
-	last_12m: 'vs the 12 months before',
-	prev_day: 'vs the day before',
-	prev_week: 'vs the week before',
-	prev_month: 'vs the month before',
-	prev_year: 'vs the year before'
+	today: m.compare_today(),
+	this_week: m.compare_this_week(),
+	this_month: m.compare_this_month(),
+	this_year: m.compare_this_year(),
+	last_7d: m.compare_last_7d(),
+	last_4w: m.compare_last_4w(),
+	last_6m: m.compare_last_6m(),
+	last_12m: m.compare_last_12m(),
+	prev_day: m.compare_prev_day(),
+	prev_week: m.compare_prev_week(),
+	prev_month: m.compare_prev_month(),
+	prev_year: m.compare_prev_year()
 };
 
 const PRESETS = new Set<string>(Object.keys(PRESET_LABEL));
@@ -78,8 +82,8 @@ export function rangeFromParams(params: { get(name: string): string | null }): R
 }
 
 export function metricFromParams(params: { get(name: string): string | null }): Metric | null {
-	const m = params.get('metric');
-	return m === 'plays' || m === 'time' ? m : null;
+	const v = params.get('metric');
+	return v === 'plays' || v === 'time' ? v : null;
 }
 
 /** API query parameters for a range selection. */
@@ -107,7 +111,7 @@ export function sameRange(a: RangeSel, b: RangeSel) {
 export function compareLabel(sel: RangeSel, days?: number): string | null {
 	if (sel.preset === 'all') return null;
 	if (sel.preset === 'custom') {
-		return days ? `vs the ${days === 1 ? 'day' : `${days} days`} before` : 'vs the period before';
+		return days ? m.compare_days({ count: days }) : m.compare_period();
 	}
 	return COMPARE_LABEL[sel.preset] ?? null;
 }

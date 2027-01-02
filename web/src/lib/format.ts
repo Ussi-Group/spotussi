@@ -1,9 +1,11 @@
 // Number, duration, delta and date formatting. One place, so every view
 // writes plays, listening time and changes the same way.
+import { formatLocale, locale } from '#lib/i18n.js';
+import { m } from '#lib/paraglide/messages.js';
 import { prefs, type DateFormat } from '#lib/state/prefs.svelte.js';
 
-const intFmt = new Intl.NumberFormat(undefined, { maximumFractionDigits: 0 });
-const compactFmt = new Intl.NumberFormat(undefined, {
+const intFmt = new Intl.NumberFormat(formatLocale, { maximumFractionDigits: 0 });
+const compactFmt = new Intl.NumberFormat(formatLocale, {
 	notation: 'compact',
 	maximumFractionDigits: 1
 });
@@ -22,23 +24,27 @@ export function compact(n: number) {
 	return n < 1000 ? int(n) : compactFmt.format(n);
 }
 
+/**
+ * English only, for texts that aren't translated yet. Translated texts put
+ * their plural forms in messages/ (see format_plays).
+ */
 export function plural(n: number, one: string, many = one + 's') {
 	return `${int(n)} ${n === 1 ? one : many}`;
 }
 
-const oneDecimal = new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 });
+const oneDecimal = new Intl.NumberFormat(formatLocale, { maximumFractionDigits: 1 });
 
 /** File sizes in decimal units, as Finder and Spotify's email show them: 812 KB, 42.1 MB, 1.2 GB. */
 export function bytes(n: number) {
-	const units = ['bytes', 'KB', 'MB', 'GB', 'TB'];
-	let v = n;
+	if (n < 1000) return m.format_bytes({ count: n, formatted: int(n) });
+	const units = [m.format_kb, m.format_mb, m.format_gb, m.format_tb];
+	let v = n / 1000;
 	let i = 0;
 	while (v >= 1000 && i < units.length - 1) {
 		v /= 1000;
 		i++;
 	}
-	if (i === 0) return `${int(v)} ${n === 1 ? 'byte' : 'bytes'}`;
-	return `${v >= 100 ? int(v) : oneDecimal.format(v)} ${units[i]}`;
+	return units[i]!({ value: v >= 100 ? int(v) : oneDecimal.format(v) });
 }
 
 export type DurationPart = { value: string; unit: string };
@@ -53,11 +59,11 @@ export function durationParts(ms: number): DurationPart[] {
 	const totalMin = Math.floor(ms / MIN);
 	if (totalMin < 60) return [{ value: int(totalMin), unit: 'min' }];
 	const h = Math.floor(totalMin / 60);
-	const m = totalMin % 60;
-	if (h >= 100 || m === 0) return [{ value: int(h), unit: 'h' }];
+	const min = totalMin % 60;
+	if (h >= 100 || min === 0) return [{ value: int(h), unit: 'h' }];
 	return [
 		{ value: int(h), unit: 'h' },
-		{ value: String(m), unit: 'min' }
+		{ value: String(min), unit: 'min' }
 	];
 }
 
@@ -78,8 +84,10 @@ export function trackLength(ms: number) {
 }
 
 /** Value of a measure in the active metric, formatted. */
-export function metricValue(metric: 'plays' | 'time', m: { plays: number; ms_played: number }) {
-	return metric === 'plays' ? plural(m.plays, 'play') : duration(m.ms_played);
+export function metricValue(metric: 'plays' | 'time', v: { plays: number; ms_played: number }) {
+	return metric === 'plays'
+		? m.format_plays({ count: v.plays, formatted: int(v.plays) })
+		: duration(v.ms_played);
 }
 
 /** Axis ticks for durations: hours when the tick step is whole hours, else minutes. */
@@ -121,20 +129,35 @@ export type Delta =
 	| { kind: 'new'; text: string }
 	| { kind: 'none' };
 
+const percentFmts = [0, 1].map(
+	(digits) =>
+		new Intl.NumberFormat(formatLocale, {
+			style: 'percent',
+			minimumFractionDigits: digits,
+			maximumFractionDigits: digits
+		})
+);
+
+/** A share as a whole percentage: 34% (34 % in French). */
+export function percent(ratio: number) {
+	return percentFmts[0]!.format(ratio);
+}
+
 /** Relative change vs the previous period: +34%, −2.4%, 0%. */
 export function delta(current: number, previous: number | null | undefined): Delta {
 	if (previous == null) return { kind: 'none' };
-	if (previous === 0) return current === 0 ? { kind: 'none' } : { kind: 'new', text: 'new' };
+	if (previous === 0)
+		return current === 0 ? { kind: 'none' } : { kind: 'new', text: m.format_new() };
 	const ratio = (current - previous) / previous;
 	const pct = Math.abs(ratio * 100);
 	const digits = pct < 10 && pct !== 0 ? 1 : 0;
 	const rounded = Number(pct.toFixed(digits));
-	if (rounded === 0) return { kind: 'change', dir: 'flat', text: '0%', ratio };
+	if (rounded === 0) return { kind: 'change', dir: 'flat', text: percent(0), ratio };
 	const sign = ratio > 0 ? '+' : MINUS;
 	return {
 		kind: 'change',
 		dir: ratio > 0 ? 'up' : 'down',
-		text: `${sign}${rounded.toFixed(digits)}%`,
+		text: sign + percentFmts[digits]!.format(rounded / 100),
 		ratio
 	};
 }
@@ -142,8 +165,10 @@ export function delta(current: number, previous: number | null | undefined): Del
 // ---------- dates ----------
 //
 // Dates follow the instance's date_format setting (prefs): `auto` uses the
-// browser locale, `dmy`/`mdy` pick a day-first or month-first English
-// layout, `ymd` writes ISO dates. Times always follow the browser locale.
+// browser locale, `dmy`/`mdy` pick a day-first or month-first layout, `ymd`
+// writes ISO dates. Times always follow the browser locale. In a translated
+// interface, "browser locale" means its variant of that language
+// (formatLocale), and month and weekday names are in that language.
 
 function parseLocalDate(d: string) {
 	return new Date(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10) || 1);
@@ -184,8 +209,34 @@ function intlFmts(locale: string | undefined): DateFmts {
 	};
 }
 
-const weekdayShort = new Intl.DateTimeFormat(undefined, { weekday: 'short' });
-const weekdayLong = new Intl.DateTimeFormat(undefined, { weekday: 'long' });
+/** Day-first or month-first dates with the interface language's own names. */
+function orderedFmts(order: 'dmy' | 'mdy'): DateFmts {
+	const fmt = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(formatLocale, o);
+	// Months are formatted next to a day, which some languages inflect.
+	const part = (o: Intl.DateTimeFormatOptions, type: 'month' | 'weekday') => {
+		const x = fmt({ day: 'numeric', month: 'short', ...o });
+		return (d: Date) => x.formatToParts(d).find((p) => p.type === type)?.value ?? '';
+	};
+	const short = part({}, 'month');
+	const long = part({ month: 'long' }, 'month');
+	const weekday = part({ weekday: 'short' }, 'weekday');
+	const weekdayFull = part({ weekday: 'long', month: 'long' }, 'weekday');
+	const dayMonth = (d: Date, month: string) =>
+		order === 'dmy' ? `${d.getDate()} ${month}` : `${month} ${d.getDate()}`;
+	const comma = order === 'mdy' ? ',' : '';
+	return {
+		dayMonth: { format: (d) => dayMonth(d, short(d)) },
+		dayMonthYear: { format: (d) => `${dayMonth(d, short(d))}${comma} ${d.getFullYear()}` },
+		weekdayDayMonth: { format: (d) => `${weekday(d)}${comma} ${dayMonth(d, short(d))}` },
+		monthYear: fmt({ month: 'short', year: 'numeric' }),
+		longDay: {
+			format: (d) => `${weekdayFull(d)}${comma} ${dayMonth(d, long(d))}${comma} ${d.getFullYear()}`
+		}
+	};
+}
+
+const weekdayShort = new Intl.DateTimeFormat(formatLocale, { weekday: 'short' });
+const weekdayLong = new Intl.DateTimeFormat(formatLocale, { weekday: 'long' });
 
 const ymdFmts: DateFmts = {
 	dayMonth: { format: (d) => `${pad(d.getMonth() + 1)}-${pad(d.getDate())}` },
@@ -196,20 +247,25 @@ const ymdFmts: DateFmts = {
 };
 
 const FMTS: Record<DateFormat, DateFmts> = {
-	auto: intlFmts(undefined),
-	dmy: intlFmts('en-GB'),
-	mdy: intlFmts('en-US'),
+	auto: intlFmts(formatLocale),
+	dmy: locale === 'en' ? intlFmts('en-GB') : orderedFmts('dmy'),
+	mdy: locale === 'en' ? intlFmts('en-US') : orderedFmts('mdy'),
 	ymd: ymdFmts
 };
+
+/** An example date in one of the formats, for the setting. */
+export function dateExample(format: DateFormat) {
+	return FMTS[format].dayMonthYear.format(new Date(2026, 9, 17));
+}
 
 /** Formatters for the current date_format (reactive: reads prefs). */
 function f(): DateFmts {
 	return FMTS[prefs.dateFormat] ?? FMTS.auto;
 }
 
-const monthOnly = new Intl.DateTimeFormat(undefined, { month: 'short' });
-const timeFmt = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
-const hourFmt = new Intl.DateTimeFormat(undefined, { hour: 'numeric' });
+const monthOnly = new Intl.DateTimeFormat(formatLocale, { month: 'short' });
+const timeFmt = new Intl.DateTimeFormat(formatLocale, { hour: 'numeric', minute: '2-digit' });
+const hourFmt = new Intl.DateTimeFormat(formatLocale, { hour: 'numeric' });
 
 /** "20 Sep – 17 Oct 2026" for an inclusive local-date span. */
 export function dateSpan(from: string, to: string) {
@@ -250,7 +306,7 @@ export function bucketLabel(key: string, bucket: Bucket) {
 		case 'day':
 			return x.weekdayDayMonth.format(parseLocalDate(key));
 		case 'week':
-			return `Week of ${x.dayMonthYear.format(parseLocalDate(key))}`;
+			return m.format_week_of({ date: x.dayMonthYear.format(parseLocalDate(key)) });
 		case 'month':
 			return x.monthYear.format(parseLocalDate(key + '-01'));
 		case 'year':
@@ -333,13 +389,13 @@ export const BUCKET_NOUN: Record<Bucket, string> = {
 	year: 'year'
 };
 
-const rtf = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto', style: 'short' });
+const rtf = new Intl.RelativeTimeFormat(formatLocale, { numeric: 'auto', style: 'short' });
 
 /** "3 min ago", "yesterday", or a date for anything older than a week. */
 export function ago(at: number, now = Date.now()) {
 	const s = Math.round((at - now) / 1000);
 	const abs = Math.abs(s);
-	if (abs < 45) return 'just now';
+	if (abs < 45) return m.format_just_now();
 	if (abs < 3600) return rtf.format(Math.round(s / 60), 'minute');
 	if (abs < 86_400) return rtf.format(Math.round(s / 3600), 'hour');
 	if (abs < 7 * 86_400) return rtf.format(Math.round(s / 86_400), 'day');

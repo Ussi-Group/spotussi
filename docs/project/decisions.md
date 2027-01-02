@@ -596,6 +596,16 @@ Pages twitched when they first loaded: text reflowed when Archivo replaced the f
 - **Where the code lives:** `ios/` in this repo, under the same licence: an app target plus a local Swift package, `SpotussiKit`.
 - **Architecture:** SwiftUI only, `@Observable` models per screen (TCA rejected as more structure than a read-only app needs), a client generated from `api/openapi.yaml` over `URLSession`, `URLCache` with the API's ETags instead of a local database, the token in the Keychain, Swift Testing against fixtures recorded from `serve --mock`.
 
+### D42. Interface languages on the web: Paraglide, one page at a time (owner, 2027-01-01)
+
+- **What:** the web app can be shown in other languages, starting with French ([#86](https://github.com/Ussi-Group/spotussi/issues/86)). Texts live in `web/messages/<locale>.json` and [Paraglide JS](https://paraglidejs.com) compiles them to typed functions at build time. A text missing from a translation falls back to English, so pages move over in separate pull requests.
+- **Why Paraglide:** it is SvelteKit's official integration, works in a client-only SPA with no server part, and checks text names and variables in `svelte-check`. svelte-i18n has had no release since 2024; Wuchale is still pre-1.0. Each translation ships in the bundle next to the English text, which is fine for a handful of languages.
+- **Choosing a language:** a per-browser preference like the theme (D22), in Settings → General and on the sign-in and setup pages. It is stored as `spotussi:locale`; changing it reloads the page. URLs don't change.
+- **Beta languages are opt-in:** while a translation covers only some pages it is marked beta and never picked from the browser's language. Once French covers every page, have `read()` in `web/src/lib/i18n.ts` fall back to the browser's language when none is stored.
+- **Dates and numbers:** English keeps following the browser's locale. A translation uses the browser's regional variant of its language (fr-CA) if there is one. The day-first and month-first formats use that language's month names.
+- **Done first:** the app shell (navigation, range and metric pickers, banners), sign-in, and the first-run password page. The Spotify setup guide and the data pages follow. API error messages stay English in the API; the web app will translate them by error code.
+- **iPhone app:** keeps its String Catalog (D41), not these files.
+
 ## Deferred
 
 ### DF1. DuckDB analytics engine

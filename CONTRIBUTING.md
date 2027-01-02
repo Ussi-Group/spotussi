@@ -62,6 +62,17 @@ Also:
 - **UI changes** need light and dark, desktop and phone widths, and no new axe violations. Screenshots in the pull request help.
 - **Never commit real listening data,** Spotify or API tokens, `.env` files or a `data/` directory. Use the mock or the synthetic reference dataset (`internal/refdata`) in tests, fixtures and screenshots.
 
+## Translations
+
+The web app's texts are in `web/messages/`, one JSON file per language; `en.json` is the source (D42). Pages move over one at a time, so many texts are still written directly in the components.
+
+- **Fixing or adding a translation:** edit `web/messages/<locale>.json`. Keep the names, the variables in braces (`{count}`) and the markup (`{#code}…{/code}`) as they are in `en.json`; word order is up to you. A text you leave out is shown in English.
+- **Moving a page over:** add its texts to `en.json` with a name that starts with the page (`login_heading`), and call them as `m.login_heading()`. Use whole sentences rather than joined fragments, and give the same English word two names when it means two things.
+- **Counts:** use plural forms, as `format_plays` does, never `n === 1`. French, for example, uses the singular for 0.
+- **A new language:** add it to `locales` in `web/project.inlang/settings.json` and to `LANGUAGES` in `web/src/lib/i18n.ts` with `beta: true`.
+
+Check the result at phone width too: translations are often longer than the English. `make test` compiles the files. If a tool helped with the translation, say so in the pull request, and have a fluent speaker read it first.
+
 ## Database migrations
 
 Migrations live in `internal/db/migrations` and run in order on start. **A migration that has been in a release never changes:** existing instances have already applied it. To change the schema, add the next numbered migration. Migrations that only exist on `main` since the last release may still be edited.

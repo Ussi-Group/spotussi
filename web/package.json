@@ -9,8 +9,9 @@
 		"build": "vite build",
 		"preview": "vite preview",
 		"prepare": "svelte-kit sync || echo ''",
-		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
-		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
+		"i18n": "paraglide-js compile --project ./project.inlang --silent",
+		"check": "pnpm i18n && svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+		"check:watch": "pnpm i18n && svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
 		"lint": "prettier --check . && eslint .",
 		"format": "prettier --write .",
 		"gen:api": "openapi-typescript ../api/openapi.yaml -o src/lib/api/schema.d.ts && prettier --write src/lib/api/schema.d.ts"
@@ -18,6 +19,8 @@
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",
 		"@fontsource-variable/archivo": "^5.3.1",
+		"@inlang/paraglide-js": "^3.5.2",
+		"@inlang/plugin-message-format": "^4.6.4",
 		"@internationalized/date": "^3.12.4",
 		"@lucide/svelte": "^1.96.0",
 		"@sveltejs/adapter-static": "^4.0.2",

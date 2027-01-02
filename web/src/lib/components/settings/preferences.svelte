@@ -1,6 +1,6 @@
 <!--
 	Instance settings: how plays are counted (D7), sessions, time zone and
-	calendar, plus the per-browser theme (D22) and data-sources view (D32).
+	calendar, plus the per-browser language (D42), theme (D22) and data-sources view (D32).
 	Changes that rebuild derived data (rule, threshold, time zone, session gap)
 	are saved together with an explicit button and reload every view
 	afterwards; display-only ones (date format, week start, theme, data
@@ -16,6 +16,10 @@
 	import { invalidate } from '#lib/data/cache.js';
 	import { applySettings, prefs } from '#lib/state/prefs.svelte.js';
 	import { theme, type Theme } from '#lib/state/theme.svelte.js';
+	import { LANGUAGES, formatLocale, locale } from '#lib/i18n.js';
+	import { m } from '#lib/paraglide/messages.js';
+	import { dateExample } from '#lib/format.js';
+	import LanguageSelect from '#lib/components/common/language-select.svelte';
 	import { sources } from '#lib/state/sources.svelte.js';
 
 	let { settings, onchange }: { settings: Schemas['Settings']; onchange: () => void } = $props();
@@ -119,9 +123,9 @@
 
 	const sample = new Date(2026, 9, 17);
 	const FORMATS = [
-		{ value: 'auto' as const, label: 'Browser', hint: sample.toLocaleDateString() },
-		{ value: 'dmy' as const, label: '17/10', hint: '17 Oct 2026' },
-		{ value: 'mdy' as const, label: '10/17', hint: 'Oct 17, 2026' },
+		{ value: 'auto' as const, label: 'Browser', hint: sample.toLocaleDateString(formatLocale) },
+		{ value: 'dmy' as const, label: '17/10', hint: dateExample('dmy') },
+		{ value: 'mdy' as const, label: '10/17', hint: dateExample('mdy') },
 		{ value: 'ymd' as const, label: 'ISO', hint: '2026-10-17' }
 	];
 
@@ -248,6 +252,16 @@
 
 <SettingsPanel id="display" title="Display">
 	<div class="grid gap-5">
+		<div class="grid gap-1.5">
+			<span class="text-sm font-medium"
+				>{m.language_label()}
+				<span class="font-normal text-muted-foreground">{m.language_this_browser()}</span></span
+			>
+			<LanguageSelect class="{field} w-fit" />
+			{#if LANGUAGES[locale].beta}
+				<span class="text-xs text-muted-foreground">{m.language_beta_note()}</span>
+			{/if}
+		</div>
 		<div class="grid gap-1.5">
 			<span class="text-sm font-medium" id="fmt-l">Date Format</span>
 			<Segmented

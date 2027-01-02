@@ -4,10 +4,13 @@
 -->
 <script lang="ts">
 	import type { Component } from 'svelte';
+	import { m } from '#lib/paraglide/messages.js';
 
 	type Section = {
 		path: string;
 		label: string;
+		/** For the narrow tabs, where the full label doesn't fit. */
+		short?: string;
 		icon: Component<{ class?: string; strokeWidth?: number }>;
 	};
 	let {
@@ -24,7 +27,7 @@
 </script>
 
 <nav
-	aria-label="Main"
+	aria-label={m.nav_main()}
 	class="fixed inset-x-0 bottom-0 z-40 border-t bg-background/92 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
 >
 	<div class="relative mx-auto h-16 max-w-lg">
@@ -54,7 +57,7 @@
 								strokeWidth={active ? 2.25 : 1.75}
 							/>
 						</span>
-						{s.label}
+						{s.short ?? s.label}
 					</a>
 				</li>
 			{/each}

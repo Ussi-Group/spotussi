@@ -46,7 +46,7 @@
 		if (sel.preset === 'custom') return ` in ${dateSpan(sel.from, sel.to)}`;
 		const l = PRESET_LABEL[sel.preset].toLowerCase();
 		if (sel.preset === 'all') return '';
-		if (sel.preset === 'today' || sel.preset === 'prev_day' || l.startsWith('this '))
+		if (sel.preset === 'today' || sel.preset === 'prev_day' || sel.preset.startsWith('this_'))
 			return ` ${l}`;
 		return ` in the ${l}`;
 	});

@@ -8,7 +8,8 @@
 <script lang="ts">
 	import type { Schemas } from '#lib/api/client.js';
 	import { settingsHref } from '#lib/components/settings/tabs.js';
-	import { ago, clockTime, int } from '#lib/format.js';
+	import { m } from '#lib/paraglide/messages.js';
+	import { ago, clockTime, int, percent } from '#lib/format.js';
 	import X from '@lucide/svelte/icons/x';
 
 	let { catalog }: { catalog: Schemas['SystemStatus']['catalog'] } = $props();
@@ -59,29 +60,33 @@
 		switch (catalog.state) {
 			case 'quota_exceeded':
 				return catalog.resumes_at
-					? `Spotify’s daily lookup limit is reached; lookups resume ${ago(catalog.resumes_at).replace(/\.$/, '')}.`
-					: 'Spotify’s daily lookup limit is reached.';
+					? m.catalog_quota_resumes({ when: ago(catalog.resumes_at).replace(/\.$/, '') })
+					: m.catalog_quota();
 			case 'backing_off':
-				return 'Lookups are retrying after errors.';
+				return m.catalog_retrying();
 			case 'waiting':
-				return 'Lookups wait for the Spotify connection.';
+				return m.catalog_waiting();
 			default:
 				return catalog.eta_at
-					? `Artwork, lengths and genres fill in as it runs, done around ${clockTime(catalog.eta_at)}.`
-					: 'Artwork, lengths and genres fill in as it runs.';
+					? m.catalog_running_eta({ time: clockTime(catalog.eta_at) })
+					: m.catalog_running();
 		}
 	});
 </script>
 
 {#if show}
-	<aside aria-label="Catalog details" class="border-b bg-card/60 text-sm">
+	<aside aria-label={m.catalog_label()} class="border-b bg-card/60 text-sm">
 		<div
 			class="mx-auto flex max-w-[90rem] items-start gap-3 px-4 py-2 sm:items-center sm:px-6 lg:px-10"
 		>
 			<span
 				class="mt-1.5 hidden shrink-0 gap-[3px] sm:mt-0 sm:inline-flex"
 				aria-hidden="true"
-				title="{int(spotify)} from Spotify, {int(provisional)} provisional, of {int(total)}"
+				title={m.catalog_counts({
+					spotify: int(spotify),
+					provisional: int(provisional),
+					total: int(total)
+				})}
 			>
 				{#each { length: DOTS } as _, i (i)}
 					<span
@@ -95,16 +100,20 @@
 			</span>
 			<p class="min-w-0 flex-1 text-muted-foreground">
 				<span class="tnum font-medium text-foreground"
-					>Track details {Math.floor(share * 100)}% looked up.</span
+					>{m.catalog_progress({ percent: percent(Math.floor(share * 100) / 100) })}</span
 				>
-				{why}{provisional > 0 ? ` Provisional details cover ${int(provisional)} more.` : ''}
-				<a href={settingsHref('system')} class="inline-link hit whitespace-nowrap">Details</a>
+				{why}{provisional > 0
+					? ` ${m.catalog_provisional({ count: provisional, formatted: int(provisional) })}`
+					: ''}
+				<a href={settingsHref('system')} class="inline-link hit whitespace-nowrap"
+					>{m.catalog_details()}</a
+				>
 			</p>
 			<button
 				type="button"
 				onclick={hide}
-				aria-label="Hide catalog progress"
-				title="Hide"
+				aria-label={m.catalog_hide_label()}
+				title={m.catalog_hide()}
 				class="-m-1 grid size-7 shrink-0 place-items-center rounded-md text-faint hover:bg-muted hover:text-foreground"
 			>
 				<X class="size-4" aria-hidden="true" />

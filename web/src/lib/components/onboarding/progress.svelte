@@ -12,6 +12,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import Lamp from '#lib/components/shell/lamp.svelte';
+	import { m } from '#lib/paraglide/messages.js';
 	import { ONBOARDING, type OnboardingStep } from './steps.js';
 
 	let {
@@ -19,7 +20,7 @@
 		done,
 		tuned = false,
 		href,
-		ownerLabel = 'Password'
+		ownerLabel = m.steps_owner()
 	}: {
 		current: OnboardingStep;
 		done: Partial<Record<OnboardingStep, boolean>>;
@@ -39,8 +40,8 @@
 	for (let i = 0; i < N; i++) {
 		ticks.push({ x: at(i), major: true });
 		if (i < N - 1)
-			for (let m = 1; m < MINOR; m++)
-				ticks.push({ x: at(i) + (m / MINOR) * (100 / N), major: false });
+			for (let j = 1; j < MINOR; j++)
+				ticks.push({ x: at(i) + (j / MINOR) * (100 / N), major: false });
 	}
 	const needle = $derived(at(index));
 
@@ -58,11 +59,12 @@
 			class="inline-flex items-center gap-2 text-xs transition-colors duration-500 {tuned
 				? 'text-foreground'
 				: 'text-muted-foreground'}"
-			><Lamp on={tuned} />Spotify<span class="sr-only">{tuned ? 'connected' : 'not connected'}</span
+			><Lamp on={tuned} />Spotify<span class="sr-only"
+				>{tuned ? m.steps_connected() : m.steps_not_connected()}</span
 			></span
 		>
 	</div>
-	<nav aria-label="Setup steps" class="scale relative overflow-hidden rounded-2xl" class:ready>
+	<nav aria-label={m.steps_label()} class="scale relative overflow-hidden rounded-2xl" class:ready>
 		<div
 			aria-hidden="true"
 			class="pointer-events-none absolute inset-x-0 top-[calc(50%+0.5rem)] h-8 -translate-y-1/2 sm:top-1/2 sm:h-10"
@@ -99,7 +101,7 @@
 					>
 						<span class="figure tnum text-sm leading-none sm:text-base">{i + 1}</span>
 						<span class="narrow w-full truncate text-xs leading-tight max-sm:sr-only">{label}</span>
-						{#if state === 'done'}<span class="sr-only">(done)</span>{/if}
+						{#if state === 'done'}<span class="sr-only">{m.steps_done()}</span>{/if}
 					</svelte:element>
 				</li>
 			{/each}

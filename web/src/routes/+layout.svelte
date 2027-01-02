@@ -24,6 +24,8 @@
 	import { goto } from '$app/navigation';
 	import { setUnauthorizedHandler } from '#lib/api/client.js';
 	import { session, loadSession, authRedirect } from '#lib/state/session.svelte.js';
+	import { m } from '#lib/paraglide/messages.js';
+	import RichText from '#lib/components/common/rich-text.svelte';
 	import { applySettings } from '#lib/state/prefs.svelte.js';
 	import type { LayoutProps } from './$types';
 
@@ -71,13 +73,13 @@
 	});
 
 	const sections = [
-		{ path: '/', label: 'Overview', icon: Gauge },
-		{ path: '/top', label: 'Top', icon: ListOrdered },
-		{ path: '/stats', label: 'Stats', icon: ChartColumn },
-		{ path: '/history', label: 'History', icon: History },
-		{ path: '/sessions', label: 'Sessions', icon: Timer },
-		{ path: '/library', label: 'Library', icon: Library },
-		{ path: '/settings', label: 'Settings', icon: SettingsIcon }
+		{ path: '/', label: m.nav_overview(), icon: Gauge },
+		{ path: '/top', label: m.nav_top(), icon: ListOrdered },
+		{ path: '/stats', label: m.nav_stats(), icon: ChartColumn },
+		{ path: '/history', label: m.nav_history(), icon: History },
+		{ path: '/sessions', label: m.nav_sessions(), icon: Timer },
+		{ path: '/library', label: m.nav_library(), short: m.nav_library_short(), icon: Library },
+		{ path: '/settings', label: m.nav_settings(), icon: SettingsIcon }
 	] as const;
 
 	// Views that rank or chart by a measure get the Plays/Time toggle.
@@ -119,7 +121,7 @@
 		href="#main"
 		class="sr-only z-50 rounded-md bg-card px-3 py-2 focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
 	>
-		Skip to content
+		{m.nav_skip()}
 	</a>
 
 	<div class="flex min-h-dvh flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
@@ -127,7 +129,7 @@
 		{#if openAccess}
 			<!-- AUTH_MODE=none (D13): always visible, never dismissible. -->
 			<aside
-				aria-label="Access warning"
+				aria-label={m.access_label()}
 				class="border-b border-destructive/25 bg-destructive/8 text-sm"
 			>
 				<div
@@ -135,14 +137,8 @@
 				>
 					<ShieldAlert class="mt-0.5 size-4 shrink-0 text-destructive sm:mt-0" aria-hidden="true" />
 					<p class="min-w-0">
-						<span class="font-semibold">No sign-in required.</span>
-						<span class="text-muted-foreground"
-							>Anyone who can reach this address can read and change everything. Set
-							<code class="rounded bg-muted px-1 py-0.5 text-xs text-foreground"
-								>AUTH_MODE=password</code
-							>
-							unless it's on a private network.</span
-						>
+						<span class="font-semibold">{m.access_title()}</span>
+						<span class="text-muted-foreground"><RichText parts={m.access_body.parts()} /></span>
 					</p>
 				</div>
 			</aside>
@@ -154,7 +150,7 @@
 				<a
 					href={sectionHref('/')}
 					class="-mx-1 justify-self-start rounded-md px-1 py-1"
-					aria-label="spotussi, overview"
+					aria-label={m.nav_home()}
 				>
 					<Wordmark />
 				</a>
@@ -171,7 +167,7 @@
 				class="sticky top-0 z-30 border-b bg-background/88 backdrop-blur-md supports-[backdrop-filter]:bg-background/75"
 			>
 				<section
-					aria-label="View controls"
+					aria-label={m.nav_view_controls()}
 					class="mx-auto flex h-12 max-w-[90rem] items-center justify-between gap-3 px-4 sm:px-6 lg:px-10"
 				>
 					<RangePicker />
