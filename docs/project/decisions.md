@@ -27,6 +27,7 @@ Single-user. No `user_id` in the schema, a single owner login (or none behind a 
 ### D2. Full-fidelity live capture via adaptive polling
 
 - `GET /me/player` polled adaptively: ~10–15s while playing, plus one poll timed to the expected track end (`duration_ms - progress_ms`); backs off to 1–2 min when paused/idle; honours `Retry-After` on 429. Intervals are configurable.
+- Spotify can report nothing playing during a pause, which ends the play. If the track then carries on from where it stopped, that is a second play, credited and started from that point, so no listening counts twice. The two are not joined: waiting for a resume would keep the last play out of History until another track starts.
 - `GET /me/player/recently-played` every ~20 min as an authoritative backstop for plays the poller missed (server down, offline devices syncing later).
 - **Why:** The poller is the only live source of real `ms_played`, skips, shuffle, device, and context. Without it, live plays and exported plays mean different things for "minutes listened" and "skip rate".
 - **Reference:** Your Spotify polls only `recently-played` every 2 min and records the track's full `duration_ms` as the play duration, so it has no skip data and overstates listening time.

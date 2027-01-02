@@ -25,6 +25,10 @@
 // the time since the last snapshot is split at the moment the next item
 // started (its progress tells when), and credited to the old play only if
 // it was playing, up to its remaining duration.
+//
+// Spotify may report nothing playing during a pause, which ends the play.
+// If the same track then carries on from where it stopped, that opens a new
+// play credited only from that point: the rest is in the play that ended.
 package capture
 
 import (
@@ -173,11 +177,22 @@ type Last struct {
 	Playing bool  `json:"playing"`
 }
 
+// Stopped is where the last play ended when no other track followed it.
+type Stopped struct {
+	TrackID string `json:"track_id"`
+	// SeenMs is the last observed position, CreditedMs the position up to
+	// which listening was credited (at or past SeenMs).
+	SeenMs     int64 `json:"seen_ms"`
+	CreditedMs int64 `json:"credited_ms"`
+}
+
 // MachineState is the machine's whole state; it is persisted after every
 // snapshot so a restart resumes mid-track.
 type MachineState struct {
 	Open *Open `json:"open,omitempty"`
 	Last *Last `json:"last,omitempty"`
+	// Stopped is kept until the next track starts.
+	Stopped *Stopped `json:"stopped,omitempty"`
 }
 
 // Machine turns snapshots into plays. It is not safe for concurrent use.
@@ -225,11 +240,9 @@ func (m *Machine) Observe(s Snapshot) []Play {
 			emit(m.close(o, s, s.At-s.ProgressMs, EndTrackChange))
 			m.st.Open = m.start(s)
 		case s.Kind == KindNothing:
-			emit(m.close(o, s, s.At, EndStopped))
-			m.st.Open = nil
+			emit(m.stop(o, s, s.At, EndStopped))
 		default: // ad, episode, unknown: a gap in the music timeline (D11)
-			emit(m.close(o, s, s.At-s.ProgressMs, EndGap))
-			m.st.Open = nil
+			emit(m.stop(o, s, s.At-s.ProgressMs, EndGap))
 		}
 	} else if isTrack {
 		m.st.Open = m.start(s)
@@ -299,6 +312,16 @@ func (m *Machine) credit(o *Open, ms int64) {
 	o.DeviceMs[deviceKey(o.DeviceName, o.DeviceType)] += ms
 }
 
+// stop closes the open play with no track following it, and remembers where
+// it stopped in case the track carries on later.
+func (m *Machine) stop(o *Open, s Snapshot, boundary int64, reason string) *Play {
+	before := o.MsPlayed
+	p := m.close(o, s, boundary, reason)
+	m.st.Stopped = &Stopped{TrackID: o.TrackID, SeenMs: o.LastProgressMs, CreditedMs: o.LastProgressMs + o.MsPlayed - before}
+	m.st.Open = nil
+	return p
+}
+
 // close ends the open play. boundary is the estimated time the next item
 // started (s.At when unknown); the old play is credited the time from its
 // last snapshot to the boundary if it was playing, up to its remaining
@@ -344,21 +367,35 @@ func splitDevice(k string) (string, string) {
 }
 
 // start opens a play from its first snapshot. The progress already made
-// is credited if it fits in the time since the previous snapshot
-// (playback started since then); after a long gap or on the very first
-// snapshot it is credited in full if playing (it most likely played),
-// and not at all if paused (it may be left over from long ago).
+// is credited up to the time since the previous snapshot (it cannot have
+// played for longer), or in full on the very first snapshot. After a long
+// gap or on the very first snapshot it is credited only if playing: a
+// paused track may be left over from long ago.
+//
+// A track carrying on from where it stopped is credited, and started, from
+// that point. One found before that point was started over or rewound. If
+// it could be either, it counts as carrying on (the conservative choice).
 func (m *Machine) start(s Snapshot) *Open {
 	o := &Open{TrackID: s.Track.ID, TrackURI: s.Track.URI, DurationMs: s.Track.DurationMs,
 		StartedMs: s.At - s.ProgressMs, FirstSeenMs: s.At, LastSeenMs: s.At, LastProgressMs: s.ProgressMs,
 		LastPlaying: s.Playing, EverPlaying: s.Playing, Shuffle: s.Shuffle, Repeat: s.Repeat,
 		ContextURI: s.ContextURI, Private: s.Private, Observations: 1,
 		DeviceName: s.DeviceName, DeviceType: s.DeviceType, Raw: s.Raw}
-	var credit int64
-	if l := m.st.Last; l != nil && s.At-l.At <= m.cfg.TrustGapMs {
-		credit = clamp(s.ProgressMs, 0, s.At-l.At)
-	} else if s.Playing {
-		credit = max(s.ProgressMs, 0)
+	st := m.st.Stopped
+	m.st.Stopped = nil
+	resumed := st != nil && st.TrackID == o.TrackID && s.ProgressMs >= st.SeenMs-m.cfg.ToleranceMs
+	credit := max(s.ProgressMs, 0)
+	if resumed {
+		credit = max(s.ProgressMs-st.CreditedMs, 0)
+	}
+	if l := m.st.Last; l != nil {
+		credit = clamp(credit, 0, s.At-l.At)
+	}
+	if !s.Playing && (m.st.Last == nil || s.At-m.st.Last.At > m.cfg.TrustGapMs) {
+		credit = 0
+	}
+	if resumed {
+		o.StartedMs = s.At - credit
 	}
 	m.credit(o, credit)
 	return o
