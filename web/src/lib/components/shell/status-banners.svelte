@@ -16,6 +16,7 @@
 	import { api, type Schemas } from '#lib/api/client.js';
 	import { refreshAll } from '#lib/data/resource.svelte.js';
 	import { link, serverAnswered, serverDegraded } from '#lib/state/link.svelte.js';
+	import { m } from '#lib/paraglide/messages.js';
 	import { ago } from '#lib/format.js';
 
 	let { status }: { status: Schemas['SystemStatus'] | undefined } = $props();
@@ -95,7 +96,7 @@
 
 {#if link.down}
 	<aside
-		aria-label="Server unreachable"
+		aria-label={m.banner_down_label()}
 		class="border-b border-destructive/25 bg-destructive/8 text-sm"
 	>
 		<div
@@ -103,11 +104,9 @@
 		>
 			<Unplug class="size-4 shrink-0 text-destructive" aria-hidden="true" />
 			<p class="min-w-0 flex-1" role="status">
-				<span class="font-semibold">Can’t reach the server.</span>
+				<span class="font-semibold">{m.banner_down_title()}</span>
 				<span class="text-muted-foreground"
-					>Showing what was already loaded. {probing
-						? 'Checking…'
-						: 'Retrying automatically.'}</span
+					>{probing ? m.banner_down_checking() : m.banner_down_retrying()}</span
 				>
 			</p>
 			<button
@@ -118,14 +117,14 @@
 				}}
 				disabled={probing}
 				class="h-8 rounded-lg border bg-card px-3 text-sm font-medium hover:bg-muted disabled:opacity-60"
-				>Try now</button
+				>{m.banner_down_retry()}</button
 			>
 		</div>
 	</aside>
 {/if}
 
 {#if spotify === 'reconnect_required'}
-	<aside aria-label="Spotify connection" class="reconnect border-b text-sm">
+	<aside aria-label={m.banner_spotify_label()} class="reconnect border-b text-sm">
 		<div
 			class="mx-auto flex max-w-[90rem] flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5 sm:px-6 lg:px-10"
 		>
@@ -133,32 +132,32 @@
 				<span class="size-[7px] rounded-full bg-signal"></span>
 			</span>
 			<p class="min-w-0 flex-1">
-				<span class="font-semibold">Spotify needs reconnecting.</span>
+				<span class="font-semibold">{m.banner_reconnect_title()}</span>
 				<span class="text-muted-foreground"
-					>Live capture stopped{#if status?.capture.last_play_at}; last play caught {ago(
-							status.capture.last_play_at
-						)}{/if}. Your history is safe.</span
+					>{status?.capture.last_play_at
+						? m.banner_reconnect_body_since({ ago: ago(status.capture.last_play_at) })
+						: m.banner_reconnect_body()}</span
 				>
 			</p>
 			<a
 				href={reconnectHref}
 				class="inline-flex h-8 items-center rounded-lg bg-primary px-3 text-sm font-medium text-primary-foreground hover:opacity-90"
-				>Reconnect Spotify</a
+				>{m.banner_reconnect_action()}</a
 			>
 		</div>
 	</aside>
 {:else if spotify === 'not_configured' && hasHistory && !onSettings}
-	<aside aria-label="Spotify connection" class="border-b bg-muted/40 text-sm">
+	<aside aria-label={m.banner_spotify_label()} class="border-b bg-muted/40 text-sm">
 		<div
 			class="mx-auto flex max-w-[90rem] flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 sm:px-6 lg:px-10"
 		>
 			<span class="size-[5px] shrink-0 rounded-full bg-grille" aria-hidden="true"></span>
 			<p class="min-w-0 flex-1 text-muted-foreground">
-				<span class="font-medium text-foreground">Spotify isn’t connected.</span>
-				New plays aren’t being captured.
+				<span class="font-medium text-foreground">{m.banner_connect_title()}</span>
+				{m.banner_connect_body()}
 			</p>
 			<a href="{resolve('/welcome')}?step=app" class="inline-link hit text-sm font-medium"
-				>Connect Spotify</a
+				>{m.banner_connect_action()}</a
 			>
 		</div>
 	</aside>

@@ -11,6 +11,7 @@
 	import { view, hrefWithRange, setRange } from '#lib/state/view.svelte.js';
 	import { resolvedRange } from '#lib/state/resolved.svelte.js';
 	import { prefetchRange } from '#lib/data/prefetch.js';
+	import { m } from '#lib/paraglide/messages.js';
 	import { dateSpan } from '#lib/format.js';
 	import {
 		PRESET_GROUPS,
@@ -57,7 +58,7 @@
 
 <div class="flex min-w-0 items-center gap-1.5">
 	<!-- Quick picks: md and up -->
-	<nav aria-label="Time range" class="hidden md:block">
+	<nav aria-label={m.range_label()} class="hidden md:block">
 		<ul class="flex items-center rounded-lg bg-muted p-[3px]">
 			{#each QUICK_PRESETS as q (q.preset)}
 				{@const s = presetSel(q.preset)}
@@ -85,12 +86,12 @@
 			class="group flex h-8 max-w-full min-w-0 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium transition-colors hover:bg-muted aria-expanded:bg-muted max-md:border max-md:bg-card max-md:text-sm {!inQuick
 				? 'md:bg-card md:text-foreground md:shadow-[0_0_0_1px_var(--border)]'
 				: 'md:text-muted-foreground md:hover:text-foreground'}"
-			aria-label="Choose time range, current: {currentLabel}"
+			aria-label={m.range_choose({ current: currentLabel })}
 		>
 			<span class="md:hidden"><Lamp on /></span>
 			{#if !inQuick}<span class="hidden md:inline"><Lamp on /></span>{/if}
 			<span class="truncate md:hidden">{currentLabel}</span>
-			<span class="hidden truncate md:inline">{inQuick ? 'More' : currentLabel}</span>
+			<span class="hidden truncate md:inline">{inQuick ? m.range_more() : currentLabel}</span>
 			<ChevronDown
 				class="size-3.5 shrink-0 opacity-60 transition-transform group-aria-expanded:rotate-180"
 			/>
@@ -128,10 +129,10 @@
 				{/each}
 			</div>
 			<form onsubmit={applyCustom} class="border-t px-4 pt-3 pb-4">
-				<p class="mb-2 text-2xs text-faint">Custom range</p>
+				<p class="mb-2 text-2xs text-faint">{m.range_custom()}</p>
 				<div class="flex flex-wrap items-end gap-2">
 					<label class="grid min-w-0 flex-1 gap-1 text-2xs text-muted-foreground">
-						From
+						{m.range_from()}
 						<input
 							type="date"
 							bind:value={from}
@@ -141,7 +142,7 @@
 						/>
 					</label>
 					<label class="grid min-w-0 flex-1 gap-1 text-2xs text-muted-foreground">
-						To
+						{m.range_to()}
 						<input
 							type="date"
 							bind:value={to}
@@ -155,7 +156,7 @@
 						disabled={!customValid}
 						class="h-9 rounded-md bg-primary px-3.5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-40 max-sm:basis-full"
 					>
-						Show range
+						{m.range_show()}
 					</button>
 				</div>
 			</form>

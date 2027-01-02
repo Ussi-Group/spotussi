@@ -7,11 +7,12 @@
 	import Lamp from './lamp.svelte';
 	import { view, setMetric } from '#lib/state/view.svelte.js';
 	import { prefetchMetric } from '#lib/data/prefetch.js';
+	import { m } from '#lib/paraglide/messages.js';
 	import type { Metric } from '#lib/ranges.js';
 
 	const options: { value: Metric; label: string; hint: string }[] = [
-		{ value: 'plays', label: 'Plays', hint: 'Rank and chart by counted plays' },
-		{ value: 'time', label: 'Time', hint: 'Rank and chart by time listened' }
+		{ value: 'plays', label: m.metric_plays(), hint: m.metric_plays_hint() },
+		{ value: 'time', label: m.metric_time(), hint: m.metric_time_hint() }
 	];
 </script>
 
@@ -21,7 +22,7 @@
 	onValueChange={(v) => {
 		if (v === 'plays' || v === 'time') setMetric(v);
 	}}
-	aria-label="Measure"
+	aria-label={m.metric_label()}
 	class="rounded-lg bg-muted p-[3px]"
 >
 	{#each options as o (o.value)}

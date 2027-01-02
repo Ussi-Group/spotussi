@@ -8,6 +8,7 @@
 	lights once Spotify is connected.
 -->
 <script lang="ts">
+	import { formatLocale } from '#lib/i18n.js';
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
@@ -258,7 +259,7 @@
 	const zoneParts = $derived(tz.replaceAll('_', ' ').split('/'));
 	const localTime = $derived.by(() => {
 		try {
-			return new Intl.DateTimeFormat(undefined, {
+			return new Intl.DateTimeFormat(formatLocale, {
 				hour: 'numeric',
 				minute: '2-digit',
 				timeZone: tz

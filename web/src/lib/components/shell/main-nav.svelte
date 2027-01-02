@@ -6,6 +6,7 @@
 -->
 <script lang="ts">
 	import { untrack, type Component } from 'svelte';
+	import { m } from '#lib/paraglide/messages.js';
 
 	type Section = {
 		path: string;
@@ -47,7 +48,7 @@
 	});
 </script>
 
-<nav bind:this={nav} aria-label="Main" class="relative hidden md:block">
+<nav bind:this={nav} aria-label={m.nav_main()} class="relative hidden md:block">
 	<span
 		aria-hidden="true"
 		class="pointer-events-none absolute top-0 left-0 h-9 rounded-lg bg-card shadow-[0_0_0_1px_var(--border),0_1px_2px_rgb(0_0_0/0.06)] motion-reduce:transition-none {ready

@@ -6,6 +6,7 @@
 	totals.
 -->
 <script lang="ts">
+	import { formatLocale } from '#lib/i18n.js';
 	import type { Schemas } from '#lib/api/client.js';
 	import { int } from '#lib/format.js';
 
@@ -32,7 +33,7 @@
 						? String(y)
 						: months === 3
 							? `Q${Math.floor(m / 3) + 1} ${y}`
-							: new Date(y, m, 1).toLocaleDateString(undefined, {
+							: new Date(y, m, 1).toLocaleDateString(formatLocale, {
 									month: 'short',
 									year: 'numeric'
 								});

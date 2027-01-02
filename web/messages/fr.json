@@ -1,0 +1,201 @@
+{
+	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"language_label": "Langue",
+	"language_this_browser": "(ce navigateur)",
+	"language_beta": "bêta",
+	"language_beta_note": "La traduction française est en cours : certaines pages sont encore en anglais.",
+	"nav_main": "Navigation principale",
+	"nav_skip": "Aller au contenu",
+	"nav_home": "spotussi, aperçu",
+	"nav_overview": "Aperçu",
+	"nav_top": "Tops",
+	"nav_stats": "Stats",
+	"nav_history": "Historique",
+	"nav_sessions": "Sessions",
+	"nav_library": "Bibliothèque",
+	"nav_library_short": "Biblio",
+	"nav_settings": "Réglages",
+	"nav_view_controls": "Contrôles d’affichage",
+	"access_label": "Avertissement d’accès",
+	"access_title": "Aucune connexion requise.",
+	"access_body": "Toute personne ayant accès à cette adresse peut consulter et modifier les données. Définissez {#code}AUTH_MODE=password{/code}, sauf si le service est sur un réseau privé.",
+	"theme_to_light": "Passer au thème clair",
+	"theme_to_dark": "Passer au thème sombre",
+	"metric_label": "Indicateur",
+	"metric_plays": "Écoutes",
+	"metric_plays_hint": "Classer et représenter le nombre d’écoutes comptabilisées",
+	"metric_time": "Durée",
+	"metric_time_hint": "Classer et représenter le temps d’écoute",
+	"range_label": "Période",
+	"range_choose": "Choisir la période (actuelle : {current})",
+	"range_more": "Plus",
+	"range_custom": "Période personnalisée",
+	"range_from": "Du",
+	"range_to": "Au",
+	"range_show": "Afficher la période",
+	"range_today": "Aujourd’hui",
+	"range_this_week": "Cette semaine",
+	"range_this_month": "Ce mois-ci",
+	"range_this_year": "Cette année",
+	"range_last_7d": "7 derniers jours",
+	"range_last_4w": "4 dernières semaines",
+	"range_last_6m": "6 derniers mois",
+	"range_last_12m": "12 derniers mois",
+	"range_prev_day": "Hier",
+	"range_prev_week": "Semaine précédente",
+	"range_prev_month": "Mois précédent",
+	"range_prev_year": "Année précédente",
+	"range_all": "Depuis le début",
+	"range_short_last_7d": "7 jours",
+	"range_short_last_4w": "4 semaines",
+	"range_short_last_6m": "6 mois",
+	"range_short_last_12m": "12 mois",
+	"range_short_all": "Tout",
+	"range_group_rolling": "Glissantes",
+	"range_group_so_far": "En cours",
+	"range_group_completed": "Terminées",
+	"range_group_everything": "Tout",
+	"compare_today": "par rapport à la même heure hier",
+	"compare_this_week": "par rapport au même moment la semaine dernière",
+	"compare_this_month": "par rapport au même moment le mois dernier",
+	"compare_this_year": "par rapport au même moment l’année dernière",
+	"compare_last_7d": "par rapport aux 7 jours précédents",
+	"compare_last_4w": "par rapport aux 4 semaines précédentes",
+	"compare_last_6m": "par rapport aux 6 mois précédents",
+	"compare_last_12m": "par rapport aux 12 mois précédents",
+	"compare_prev_day": "par rapport au jour précédent",
+	"compare_prev_week": "par rapport à la semaine précédente",
+	"compare_prev_month": "par rapport au mois précédent",
+	"compare_prev_year": "par rapport à l’année précédente",
+	"compare_days": [
+		{
+			"declarations": ["input count", "local form = count: plural"],
+			"selectors": ["form"],
+			"match": {
+				"form=one": "par rapport au jour précédent",
+				"form=*": "par rapport aux {count} jours précédents"
+			}
+		}
+	],
+	"compare_period": "par rapport à la période précédente",
+	"format_plays": [
+		{
+			"declarations": ["input count", "input formatted", "local form = count: plural"],
+			"selectors": ["form"],
+			"match": {
+				"form=one": "{formatted} écoute",
+				"form=*": "{formatted} écoutes"
+			}
+		}
+	],
+	"format_bytes": [
+		{
+			"declarations": ["input count", "input formatted", "local form = count: plural"],
+			"selectors": ["form"],
+			"match": {
+				"form=one": "{formatted} octet",
+				"form=*": "{formatted} octets"
+			}
+		}
+	],
+	"format_kb": "{value} Ko",
+	"format_mb": "{value} Mo",
+	"format_gb": "{value} Go",
+	"format_tb": "{value} To",
+	"format_new": "nouveau",
+	"format_week_of": "Semaine du {date}",
+	"format_just_now": "à l’instant",
+	"error_unreachable": "Impossible de joindre le serveur.",
+	"banner_down_label": "Serveur inaccessible",
+	"banner_down_title": "Impossible de joindre le serveur.",
+	"banner_down_checking": "Affichage des données déjà chargées. Vérification…",
+	"banner_down_retrying": "Affichage des données déjà chargées. Nouvelle tentative automatique.",
+	"banner_down_retry": "Réessayer maintenant",
+	"banner_spotify_label": "Connexion Spotify",
+	"banner_reconnect_title": "Spotify doit être reconnecté.",
+	"banner_reconnect_body": "L’enregistrement des écoutes est arrêté. Votre historique est conservé.",
+	"banner_reconnect_body_since": "L’enregistrement des écoutes est arrêté ; dernière écoute enregistrée : {ago}. Votre historique est conservé.",
+	"banner_reconnect_action": "Reconnecter Spotify",
+	"banner_connect_title": "Spotify n’est pas connecté.",
+	"banner_connect_body": "Les nouvelles écoutes ne sont pas enregistrées.",
+	"banner_connect_action": "Connecter Spotify",
+	"catalog_label": "Informations du catalogue",
+	"catalog_counts": "Sur {total} morceaux, {spotify} avec données Spotify et {provisional} avec données provisoires",
+	"catalog_progress": "Informations des morceaux : {percent} récupérées.",
+	"catalog_quota_resumes": "La limite quotidienne de requêtes Spotify est atteinte ; reprise {when}.",
+	"catalog_quota": "La limite quotidienne de requêtes Spotify est atteinte.",
+	"catalog_retrying": "Nouvelles tentatives de récupération après des erreurs.",
+	"catalog_waiting": "Récupération en attente de la connexion Spotify.",
+	"catalog_running_eta": "Les pochettes, durées et genres sont complétés progressivement. Fin prévue vers {time}.",
+	"catalog_running": "Les pochettes, durées et genres sont complétés progressivement.",
+	"catalog_provisional": [
+		{
+			"declarations": ["input count", "input formatted", "local form = count: plural"],
+			"selectors": ["form"],
+			"match": {
+				"form=one": "Des informations provisoires couvrent {formatted} morceau supplémentaire.",
+				"form=*": "Des informations provisoires couvrent {formatted} morceaux supplémentaires."
+			}
+		}
+	],
+	"catalog_details": "Informations",
+	"catalog_hide_label": "Masquer la progression du catalogue",
+	"catalog_hide": "Masquer",
+	"login_page_title": "Connexion – spotussi",
+	"login_heading": "Se connecter",
+	"login_ended": "Votre session a expiré. Reconnectez-vous pour reprendre là où vous en étiez.",
+	"login_proxy": "Ouvrez cette instance via son proxy inverse.",
+	"login_password": "Mot de passe du propriétaire",
+	"login_submit": "Se connecter",
+	"login_busy": "Connexion en cours…",
+	"login_forgot": "Mot de passe oublié ? Exécutez {#code}spotussi reset-password{/code} sur le serveur.",
+	"login_error_empty": "Saisissez le mot de passe du propriétaire.",
+	"login_error_wait_seconds": [
+		{
+			"declarations": ["input count", "local form = count: plural"],
+			"selectors": ["form"],
+			"match": {
+				"form=one": "Trop de tentatives. Réessayez dans {count} seconde.",
+				"form=*": "Trop de tentatives. Réessayez dans {count} secondes."
+			}
+		}
+	],
+	"login_error_wait_minutes": [
+		{
+			"declarations": ["input count", "local form = count: plural"],
+			"selectors": ["form"],
+			"match": {
+				"form=one": "Trop de tentatives. Réessayez dans {count} minute.",
+				"form=*": "Trop de tentatives. Réessayez dans {count} minutes."
+			}
+		}
+	],
+	"login_error_wrong": "Mot de passe incorrect.",
+	"login_error_mode": "Cette instance n’utilise pas de mot de passe. Rechargez la page.",
+	"login_error_failed": "Échec de la connexion ({status}).",
+	"steps_label": "Étapes de configuration",
+	"steps_connected": "connecté",
+	"steps_not_connected": "non connecté",
+	"steps_done": "(terminé)",
+	"steps_owner": "Mot de passe",
+	"steps_app": "Application Spotify",
+	"steps_client": "ID client",
+	"steps_connect": "Connexion",
+	"steps_timezone": "Fuseau horaire",
+	"steps_history": "Historique",
+	"setup_page_title": "Configuration – spotussi",
+	"setup_heading": "Configurer cette instance",
+	"setup_token": "Jeton de configuration",
+	"setup_token_help": "Dans le journal du serveur, par exemple {#code}docker logs spotussi{/code}",
+	"setup_password": "Mot de passe du propriétaire",
+	"setup_password_help": "8 caractères ou plus",
+	"setup_password_again": "Confirmer le mot de passe",
+	"setup_submit": "Définir le mot de passe",
+	"setup_busy": "Enregistrement…",
+	"setup_error_token_empty": "Collez le jeton de configuration du journal du serveur.",
+	"setup_error_short": "Utilisez au moins 8 caractères.",
+	"setup_error_mismatch": "Les deux mots de passe ne correspondent pas.",
+	"setup_error_token": "Ce jeton ne correspond pas. Copiez celui du dernier démarrage du serveur.",
+	"setup_error_wait": "Trop de tentatives. Attendez une minute et réessayez.",
+	"setup_error_failed": "Échec de la configuration ({status})."
+}

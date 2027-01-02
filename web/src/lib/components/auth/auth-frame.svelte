@@ -1,11 +1,12 @@
 <!--
 	The frame for pages outside the app shell (sign-in, first-run setup, the
-	setup guide): the mark and the theme switch, then one column on the
+	setup guide): the mark, the language and the theme switch, then one column on the
 	faceplate. `wide` fits the setup meter and guide; `narrow` a single form.
 -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import Wordmark from '#lib/components/shell/wordmark.svelte';
+	import LanguageSelect from '#lib/components/common/language-select.svelte';
 	import ThemeToggle from '#lib/components/shell/theme-toggle.svelte';
 
 	let {
@@ -22,7 +23,12 @@
 		class="mx-auto flex w-full max-w-[90rem] items-center justify-between px-4 py-4 sm:px-6 lg:px-10"
 	>
 		<Wordmark />
-		<ThemeToggle />
+		<div class="flex items-center gap-1">
+			<LanguageSelect
+				class="h-9 rounded-lg bg-transparent px-2 text-base text-muted-foreground transition-colors hover:bg-muted hover:text-foreground sm:text-sm"
+			/>
+			<ThemeToggle />
+		</div>
 	</header>
 	<main
 		id="main"

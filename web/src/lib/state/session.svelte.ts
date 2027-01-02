@@ -2,6 +2,7 @@
 // pending, and the CSRF token for unsafe requests. Loaded once before the
 // first route renders (root +layout.ts) and refreshed after sign-in/out.
 import { api, setCsrfToken, type Schemas } from '#lib/api/client.js';
+import { m } from '#lib/paraglide/messages.js';
 import { ApiError } from '#lib/data/cache.js';
 
 export type AuthSession = Schemas['AuthSession'];
@@ -24,11 +25,7 @@ export function loadSession(force = false): Promise<AuthSession> {
 		.then(({ data, error, response }) => {
 			if (!data) {
 				const e = (error as Schemas['Error'] | undefined)?.error;
-				throw new ApiError(
-					e?.message ?? 'The server could not be reached.',
-					response.status,
-					e?.code
-				);
+				throw new ApiError(e?.message ?? m.error_unreachable(), response.status, e?.code);
 			}
 			setSession(data);
 			return data;

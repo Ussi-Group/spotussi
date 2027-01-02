@@ -6,16 +6,18 @@
 <script lang="ts">
 	import Sun from '@lucide/svelte/icons/sun';
 	import Moon from '@lucide/svelte/icons/moon';
+	import { m } from '#lib/paraglide/messages.js';
 	import { theme } from '#lib/state/theme.svelte.js';
 
 	const to = $derived(theme.dark ? 'light' : 'dark');
+	const label = $derived(to === 'light' ? m.theme_to_light() : m.theme_to_dark());
 </script>
 
 <button
 	type="button"
 	onclick={() => theme.set(to)}
-	title="Switch to {to} theme"
-	aria-label="Switch to {to} theme"
+	title={label}
+	aria-label={label}
 	class="grid size-9 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
 >
 	{#if to === 'light'}<Sun class="size-4" />{:else}<Moon class="size-4" />{/if}

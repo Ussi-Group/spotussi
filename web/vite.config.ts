@@ -1,6 +1,7 @@
 import tailwindcss from '@tailwindcss/vite';
 import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
+import { paraglideVitePlugin } from '@inlang/paraglide-js';
 import { defineConfig } from 'vite';
 
 // The Go server (API, mock artwork) that the dev server proxies to.
@@ -10,6 +11,8 @@ const apiTarget = process.env.SPOTUSSI_API_URL ?? 'http://127.0.0.1:8787';
 export default defineConfig({
 	plugins: [
 		tailwindcss(),
+		// Options live in project.inlang/paraglide.config.js.
+		paraglideVitePlugin({ project: './project.inlang' }),
 		sveltekit({
 			compilerOptions: {
 				// Force runes mode for the project, except for libraries. Can be removed in svelte 6.

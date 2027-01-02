@@ -10,6 +10,8 @@
 	import Progress from '#lib/components/onboarding/progress.svelte';
 	import { field, primary } from '#lib/components/onboarding/ui.js';
 	import { api, type Schemas } from '#lib/api/client.js';
+	import { m } from '#lib/paraglide/messages.js';
+	import RichText from '#lib/components/common/rich-text.svelte';
 	import { loadSession, setSession } from '#lib/state/session.svelte.js';
 
 	let token = $state('');
@@ -24,11 +26,9 @@
 		e.preventDefault();
 		error = null;
 		const t = token.trim();
-		if (!t) return (error = { field: 'token', text: 'Paste the setup token from the server log.' });
-		if (password.length < 8)
-			return (error = { field: 'password', text: 'Use at least 8 characters.' });
-		if (password !== confirm)
-			return (error = { field: 'confirm', text: "The two passwords don't match." });
+		if (!t) return (error = { field: 'token', text: m.setup_error_token_empty() });
+		if (password.length < 8) return (error = { field: 'password', text: m.setup_error_short() });
+		if (password !== confirm) return (error = { field: 'confirm', text: m.setup_error_mismatch() });
 		busy = true;
 		try {
 			const {
@@ -47,40 +47,40 @@
 			if (code === 'invalid_setup_token' || response.status === 401) {
 				error = {
 					field: 'token',
-					text: "That token doesn't match. Copy it from the latest server start."
+					text: m.setup_error_token()
 				};
 			} else if (code === 'setup_done') {
 				await loadSession(true);
 				await goto(resolve('/login'), { replace: true });
 			} else if (response.status === 429) {
-				error = { field: 'form', text: 'Too many attempts. Wait a minute and try again.' };
+				error = { field: 'form', text: m.setup_error_wait() };
 			} else {
 				error = {
 					field: 'form',
 					text:
 						(err as Schemas['Error'] | undefined)?.error.message ??
-						`Setup failed (${response.status}).`
+						m.setup_error_failed({ status: response.status })
 				};
 			}
 		} catch {
-			error = { field: 'form', text: 'The server could not be reached.' };
+			error = { field: 'form', text: m.error_unreachable() };
 		} finally {
 			busy = false;
 		}
 	}
 </script>
 
-<svelte:head><title>Set up – spotussi</title></svelte:head>
+<svelte:head><title>{m.setup_page_title()}</title></svelte:head>
 
 <AuthFrame width="wide">
 	<Progress current="owner" done={{}} href={() => null} />
 
 	<div class="mt-10 max-w-md sm:mt-14">
-		<h1 class="headline text-2xl sm:text-3xl">Claim this instance</h1>
+		<h1 class="headline text-2xl sm:text-3xl">{m.setup_heading()}</h1>
 
 		<form onsubmit={submit} class="mt-8 grid gap-5" novalidate>
 			<label class="grid gap-1.5 text-sm font-medium">
-				Setup token
+				{m.setup_token()}
 				<input
 					bind:value={token}
 					name="setup_token"
@@ -93,10 +93,7 @@
 					class="{field} font-mono tracking-wide uppercase placeholder:text-faint/70"
 				/>
 				<span id="token-help" class="text-xs font-normal text-muted-foreground">
-					In the server log, for example
-					<code class="rounded bg-muted px-1 py-0.5 font-mono text-foreground"
-						>docker logs spotussi</code
-					>
+					<RichText parts={m.setup_token_help.parts()} />
 				</span>
 				{#if error?.field === 'token'}<span
 						id="token-error"
@@ -107,7 +104,7 @@
 
 			<input type="text" name="username" value="owner" autocomplete="username" hidden readonly />
 			<label class="grid gap-1.5 text-sm font-medium">
-				Owner password
+				{m.setup_password()}
 				<input
 					bind:value={password}
 					type="password"
@@ -119,7 +116,7 @@
 					class={field}
 				/>
 				<span id="pw-help" class="text-xs font-normal text-muted-foreground"
-					>8 characters or more</span
+					>{m.setup_password_help()}</span
 				>
 				{#if error?.field === 'password'}<span
 						id="pw-error"
@@ -128,7 +125,7 @@
 					>{/if}
 			</label>
 			<label class="grid gap-1.5 text-sm font-medium">
-				Password again
+				{m.setup_password_again()}
 				<input
 					bind:value={confirm}
 					type="password"
@@ -149,7 +146,7 @@
 				</p>{/if}
 			<div class="mt-2">
 				<button type="submit" disabled={busy} class={primary}
-					>{busy ? 'Saving…' : 'Set password'}</button
+					>{busy ? m.setup_busy() : m.setup_submit()}</button
 				>
 			</div>
 		</form>

@@ -8,6 +8,8 @@
 	import AuthFrame from '#lib/components/auth/auth-frame.svelte';
 	import { field, primary } from '#lib/components/onboarding/ui.js';
 	import { api, type Schemas } from '#lib/api/client.js';
+	import { m } from '#lib/paraglide/messages.js';
+	import RichText from '#lib/components/common/rich-text.svelte';
 	import { setSession, session } from '#lib/state/session.svelte.js';
 
 	let password = $state('');
@@ -27,7 +29,7 @@
 	async function submit(e: SubmitEvent) {
 		e.preventDefault();
 		if (!password) {
-			error = 'Enter the owner password.';
+			error = m.login_error_empty();
 			input?.focus();
 			return;
 		}
@@ -44,43 +46,46 @@
 			const code = (err as Schemas['Error'] | undefined)?.error.code;
 			if (response.status === 429) {
 				const wait = Number(response.headers.get('Retry-After')) || 60;
-				error = `Too many attempts. Try again in ${wait < 90 ? `${wait} seconds` : `${Math.ceil(wait / 60)} minutes`}.`;
+				error =
+					wait < 90
+						? m.login_error_wait_seconds({ count: wait })
+						: m.login_error_wait_minutes({ count: Math.ceil(wait / 60) });
 			} else if (response.status === 401) {
-				error = "That password isn't right.";
+				error = m.login_error_wrong();
 			} else if (code === 'wrong_auth_mode') {
-				error = "This instance doesn't use a password. Reload the page.";
+				error = m.login_error_mode();
 			} else {
 				error =
 					(err as Schemas['Error'] | undefined)?.error.message ??
-					`Sign-in failed (${response.status}).`;
+					m.login_error_failed({ status: response.status });
 			}
 			password = '';
 			input?.focus();
 		} catch {
-			error = 'The server could not be reached.';
+			error = m.error_unreachable();
 		} finally {
 			busy = false;
 		}
 	}
 </script>
 
-<svelte:head><title>Sign in – spotussi</title></svelte:head>
+<svelte:head><title>{m.login_page_title()}</title></svelte:head>
 
 <AuthFrame>
-	<h1 class="headline text-2xl sm:mt-6 sm:text-3xl">Sign in</h1>
+	<h1 class="headline text-2xl sm:mt-6 sm:text-3xl">{m.login_heading()}</h1>
 	{#if ended}
 		<p role="status" class="mt-3 text-muted-foreground">
-			Your session ended. Sign in to pick up where you were.
+			{m.login_ended()}
 		</p>
 	{/if}
 	{#if session.current?.mode === 'proxy'}
-		<p class="mt-3 text-muted-foreground">Open this instance through its reverse proxy.</p>
+		<p class="mt-3 text-muted-foreground">{m.login_proxy()}</p>
 	{:else}
 		<form onsubmit={submit} class="mt-7 grid gap-4" novalidate>
 			<!-- Lets password managers store the entry against a username. -->
 			<input type="text" name="username" value="owner" autocomplete="username" hidden readonly />
 			<label class="grid gap-1.5 text-sm font-medium">
-				Owner password
+				{m.login_password()}
 				<input
 					bind:this={input}
 					bind:value={password}
@@ -95,13 +100,11 @@
 			</label>
 			{#if error}<p id="login-error" role="alert" class="text-sm text-destructive">{error}</p>{/if}
 			<button type="submit" disabled={busy} class="{primary} sm:w-full"
-				>{busy ? 'Signing in…' : 'Sign in'}</button
+				>{busy ? m.login_busy() : m.login_submit()}</button
 			>
 		</form>
 		<p class="mt-8 text-xs text-muted-foreground">
-			Forgot it? Run <code class="rounded bg-muted px-1.5 py-0.5 font-mono text-foreground"
-				>spotussi reset-password</code
-			> on the server.
+			<RichText parts={m.login_forgot.parts()} />
 		</p>
 	{/if}
 </AuthFrame>
